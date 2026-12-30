@@ -10,6 +10,9 @@ function press(pattern){
 }
 assert(teams.every(t=>t.name)&&teams[0].name!==teams[1].name)
 const originalQuery=document.querySelectorAll
+assert(nicknames.length>=80)
+assert.equal(new Set(nicknames).size,nicknames.length)
+assert(nicknames.every(n=>n.length<=24&&!/^(?:(?:el|els|la|les|un|una|uns|unes) |l[’'])/i.test(n)))
 const initialTeams=teams.slice()
 while(teams.length<8)teams.push(newTeam(teams))
 const rows=teams.map(t=>({children:[{},{value:t.name},{},{value:'Anna'}]}))

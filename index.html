@@ -378,7 +378,18 @@ const arenaPCM='AQACAAAAAQABAAEAAgACAAIAAwADAAIAAwACAAIAAgABAAEAAQABAAEAAQABAAAA
 games.push(['La volta a la taula','','#a2e3cd',''],['Cinema i sèries','Una cursa entre la gran pantalla i el sofà.','#ffc4ce','🍿  Especial'])
 const tokenPool=['🦊','🐸','🐙','🐯','🐼','🐬','🐥','🦄','🐲','🐝','🦁','🐧','🐨','🐵','🦋','🐳']
 const tokens=[...tokenPool]
-const nicknames=['Els Despistats','La Traca','Els Fenòmens','La Colla','Els Coets','Els Fartons','La Banda','Els Mussols','Els Espavilats','La Xispa','Els Corredors','Els Perfectes']
+const nicknames=[
+ 'Traca final','Pólvora','Mascletà','Foc de festa','Espurnes','Correfoc','Tro de bac','Castell de focs',
+ 'Comboi','Quina barra','Sense pressa','De categoria','Au, va!','Ara va de bo','A poqueta nit','Vinga, va!',
+ 'Cacau i tramús','Arròs al forn','Orxata i fartons','Socarrat','Coca de llanda','Pa i porta','Allioli','Cremaet',
+ 'Café i partida','Taula parada','Doble ració','Últim mos','Fora de carta','Punt de sal','Pa per a sucar','Postres sorpresa',
+ 'Taronja mecànica','Terra i mar','Vent de llevant','Brisa de mar','Lluna plena','Sol de migdia','Onada gegant','Pluja de confeti',
+ 'Ritme salvatge','Pista de ball','Fora de compàs','A tot volum','Nota musical','Sessió doble','Pla seqüència','Gir de guió',
+ 'Colp de sort','Sense pistes','Memòria de peix','Pura intuïció','De rebot','Resposta final','Temps extra','Ni idea',
+ 'Caos total','Pla B','Molta traça','Màgia en equip','Força col·lectiva','Bon rotllo','Sense filtre','Poca broma',
+ 'A tota virolla','Gas a fons','Recta final','Quilòmetre zero','Esprint final','Pas a pas','A contrarellotge','Volta ràpida',
+ 'Constel·lació','Pols estel·lar','Via Làctia','Coet de festa','Eclipsi total','Òrbita lliure','Salt en el temps','Missió possible'
+]
 function newTeam(others){
  const name=shuffle(nicknames).find(n=>!others.some(t=>t.name===n))
  return {name,members:''}
