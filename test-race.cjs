@@ -9,7 +9,9 @@ function press(pattern){
  eval(handler)
 }
 for(const mode of [12,13]){
- setup(mode);raceSetup()
+ setup(mode)
+ assert.equal(app.innerHTML.includes('👑 Premium'),mode===12)
+ raceSetup()
  if(mode===12)assert(app.innerHTML.includes('name="edition" value="classic" checked'))
  else assert(!app.innerHTML.includes('name="edition"'))
  document.querySelector=s=>({value:s.includes('edition')?'classic':s.includes('difficulty')?1:10})
@@ -27,7 +29,11 @@ for(const mode of [12,13]){
  assert(round<=6)
  }
  assert.deepEqual(scores,[10,10])
- assert(!app.innerHTML.includes('showAwards()'))
+ assert.equal(app.innerHTML.includes('showAwards()'),mode===12)
+ if(mode===12){
+ assert(stats.every(s=>s.hits===5&&s.total===5&&s.best===5))
+ assert(app.innerHTML.includes('Més encerts')&&app.innerHTML.includes('Imparables'))
+ }
 }
 let seen=new Set()
 for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
