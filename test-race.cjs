@@ -8,6 +8,13 @@ function press(pattern){
  if(!handler)throw Error(stage+' '+pattern+' '+handlers)
  eval(handler)
 }
+assert(teams.every(t=>t.name)&&teams[0].name!==teams[1].name)
+const originalQuery=document.querySelectorAll
+document.querySelectorAll=()=>teams.map(t=>({children:[{},{value:t.name},{value:t.members}]}))
+changeIcon(0,tokenPool[1])
+assert.equal(tokens[0],tokenPool[1])
+assert.equal(tokens[1],tokenPool[0])
+document.querySelectorAll=originalQuery
 for(const mode of [12,13]){
  setup(mode)
  assert.equal(app.innerHTML.includes('👑 Premium'),mode===12)
@@ -17,8 +24,9 @@ for(const mode of [12,13]){
  document.querySelector=s=>({value:s.includes('edition')?'classic':s.includes('difficulty')?1:10})
  press(/raceStart/)
  assert.equal(premium,false)
+ assert.equal(app.innerHTML.split('cy="5" r="52"').length-1,finishLine+1)
  while(live){
- assert(!app.innerHTML.includes('finalReady()')&&!app.innerHTML.includes('Caselles i comodins'))
+ assert(!app.innerHTML.includes('finalReady()')&&!app.innerHTML.includes('Quilòmetres i comodins'))
  if(mode===13)press(/screenPlay/)
  else{press(/rollDice/);clearTimeout(partyTimer);landed();assert(!app.innerHTML.includes('newFace()'));press(/racePlay/)}
  if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
@@ -26,12 +34,12 @@ for(const mode of [12,13]){
  assert(!app.innerHTML.includes('useDouble()'))
  raceAnswer(challenge.options.indexOf(challenge.right))
  press(/raceAdvance/)
- assert(round<=6)
+ assert(round<=11)
  }
  assert.deepEqual(scores,[10,10])
  assert.equal(app.innerHTML.includes('showAwards()'),mode===12)
  if(mode===12){
- assert(stats.every(s=>s.hits===5&&s.total===5&&s.best===5))
+ assert(stats.every(s=>s.hits===10&&s.total===10&&s.best===10))
  assert(app.innerHTML.includes('Més encerts')&&app.innerHTML.includes('Imparables'))
  }
 }
@@ -39,10 +47,11 @@ let seen=new Set()
 for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  teams=Array.from({length:n},()=>({name:'',members:''}))
  setup(12);raceSetup()
- document.querySelector=s=>({value:s.includes('edition')?'premium':s.includes('difficulty')?run%3:s.includes('duration')?10:[10,15,20][run%3]})
+ document.querySelector=s=>({value:s.includes('edition')?'premium':s.includes('difficulty')?run%3:s.includes('duration')?10:[10,21,42][run%3]})
  press(/raceStart/)
+ assert.equal(app.innerHTML.split('cy="5" r="52"').length-1,finishLine+1)
  while(live){
- if(round>100)throw Error('stuck')
+ if(round>200)throw Error('stuck')
  if(scores[turnTeam]===finishLine-1)press(/finalReady/)
  else{
  press(/rollDice/);clearTimeout(partyTimer);landed()
@@ -84,11 +93,11 @@ for(const edition of [false,true])for(const k of [3,5]){
  nodes.raceClue={hidden:false}
  seconds=0;raceAsk()
  assert(extraTime)
- assert.equal(nodes.raceClue.hidden,k===5)
+ assert.equal(nodes.raceClue.hidden,true)
  assert(app.innerHTML.includes('id="raceClue"'))
  for(let i=0;i<3;i++)assert(app.innerHTML.includes('raceAnswer('+i+')'))
  raceAnswer(challenge.options.indexOf(challenge.right))
- assert.equal(scores[0],2)
+ assert.equal(scores[0],1)
 }
 console.log('210 games passed',...seen)
 `)
