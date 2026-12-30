@@ -72,6 +72,7 @@ main,header{width:min(1200px,94%)}.panel{max-width:1100px;margin:2vh auto;paddin
 .awards{padding:20px 0;text-align:center}.awards h2{margin:20px}.awards>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.awards>div>div{padding:18px;border:2px solid;border-radius:18px;background:#ffe184;overflow-wrap:anywhere}.awards>div>div:first-child{background:#a2e3cd}
 @media(prefers-reduced-motion:no-preference){.sprint{animation:arrive .5s ease-out}@keyframes arrive{from{transform:translateY(25px) scale(.8);opacity:0}}}
 .awards .ranks{align-items:end}.awards .ranks>div{background:#fffaf0}.awards .ranks .rank1{padding-top:55px;background:#ffda5d}.awards .ranks .rank2{padding-top:40px;background:#d7dfef}.awards .ranks .rank3{padding-top:25px;background:#ffb482}
+.premiumGuide{display:none}.panel:has(input[name="edition"][value="premium"]:checked) .premiumGuide{display:block}
 </style>
 <header><button id="brand" onclick="leave()"><svg width="37" height="37" viewBox="0 0 40 40"><g transform="rotate(-12 20 20)" stroke="#251f38" stroke-width="2.5"><rect x="4" y="4" width="32" height="32" rx="9" fill="#ff896c"/><path d="M13 13v4m13-4v4M12 23q8 11 16 0" fill="none" stroke-linecap="round"/></g></svg>Sobretaula</button><div class="tools"><button id="sound" onclick="toggleSound()">So ✓</button><button onclick="full()" aria-label="Pantalla completa">⛶</button><button id="nav" onclick="leave()">Jocs</button></div></header>
 <main id="app"></main>
@@ -121,7 +122,7 @@ function playClock(){
  if(g===12&&stage==='acting'&&raceKind===12)return
  if(!enabled||!ctx||Date.now()>=clockEnd)return
  const memorising=g===12&&stage==='preview'
- const sprint=g===12&&!screenMode&&(bonus==='final'||(stage==='answer'&&scores[turnTeam]>=finishLine-3))
+ const sprint=g===12&&premium&&(bonus==='final'||(stage==='answer'&&scores[turnTeam]>=finishLine-3))
  let buffer=memorising?memoryBuffer:sprint?finalBuffer:arenaBuffer
  if(!buffer){
  const pcm=atob(memorising?memoryPCM:sprint?finalPCM:arenaPCM)
@@ -664,6 +665,7 @@ pairs(2,10,'En quina sèrie trobem @?',`
 l’empresa Lumon Industries~Severance|la plataforma Pied Piper~Silicon Valley|el conglomerat E Corp~Mr. Robot
 el poble de Winden~Dark|la ciutat de Pawnee~Parks and Recreation|el poble de Stars Hollow~Gilmore Girls
 el diari Baltimore Sun en la cinquena temporada~The Wire|la firma Sterling Cooper~Mad Men|el canal de notícies ATN~Succession`)
+let premium=false
 let questionDecks,screenMode,nextScreen
 function drawQuestion(k){
  const pool=banks[level][k]
@@ -703,7 +705,7 @@ function landed(){
  offered=diceFace===5?shuffle(availableTopics()).slice(0,2):[diceFace]
  panel('<small>'+team(turnTeam)+' · '+steps()+' caselles</small>'+die(diceFace)+'<h2>'+themes[diceFace][1]+'</h2>'+
  (diceFace===5?'<p>Trieu una de les dos temàtiques.</p>':'<p>Quan estigueu preparats, inicieu la prova.</p>')+
- '<div class="row">'+offered.map(i=>btn(diceFace===5?themes[i][0]+' '+themes[i][1]:'Comencem →','racePlay('+i+')')).join('')+'</div>'+(power[turnTeam].reroll?btn('🔁 Comodí · Torna a tirar','newFace()',''):''))
+ '<div class="row">'+offered.map(i=>btn(diceFace===5?themes[i][0]+' '+themes[i][1]:'Comencem →','racePlay('+i+')')).join('')+'</div>'+(premium&&power[turnTeam].reroll?btn('🔁 Comodí · Torna a tirar','newFace()',''):''))
 }
 const performances=[
  {name:'Mímica al revés',rule:'Representeu l’escena només amb gestos, sense paraules ni sorolls.',prompt:'Quina escena han representat?',easy:actions,
@@ -754,11 +756,12 @@ function raceOptions(name,title,choices,selected){
 }
 function raceSetup(){
  panel('<h2>Trieu la vostra cursa</h2>'+(screenMode?'<p>Cada equip alterna preguntes de cinema i de sèries, sense tirar el dau.</p>':'<p>Cada equip tira el dau en el seu torn. Si ix l’estrela, tria entre dos temes.</p><div class="themeList">'+themes.map(([icon,name])=>'<span>'+icon+' '+name+'</span>').join('')+'</div>')+
+ (screenMode?'':raceOptions('edition','Modalitat',[['classic','Clàssica','Dau, proves i meta'],['premium','Premium','Comodins, sorpreses i final']],'classic'))+
  raceOptions('difficulty','Dificultat',levels.map((name,i)=>[i,name]),1)+
  raceOptions('lengthRace','Recorregut',[[10,'Cursa popular','10 caselles'],[15,'Mitja marató','15 caselles'],[20,'Marató','20 caselles']],15)+
  raceOptions('duration','Temps per a respondre',[5,10,15,20].map(t=>[t,t+' s']),10)+
  '<p>Toqueu A, B o C per a veure la solució al moment. Si sona l’avís abans de triar, encara podreu respondre.</p>'+
- btn('Anem al tauler →','raceStart()')+(screenMode?'':rules())+
+ btn('Anem al tauler →','raceStart()')+(screenMode?'':'<div class="premiumGuide">'+rules()+'</div>')+
  '<details><summary>Com es juga?</summary><p>Un equip per torn. Digueu la resposta en veu alta i marqueu-la a la tauleta. Cada encert suma 2 caselles, o 3 cada tercera ronda. '+(screenMode?'Cada equip alterna les dos categories.':'El dau evita el tema anterior i el de l’últim torn del vostre equip.')+' Si algú arriba a la meta, acabem la ronda i compartim la victòria en cas d’empat.</p></details>'+btn('Edita els equips','editTeams(12)',''))
 }
 const tileInfo={
@@ -776,6 +779,7 @@ function newSeason(){
  stats=teams.map(()=>({hits:0,total:0,run:0,best:0,music:0,acting:0,knowledge:0,extra:0,group:0,cinema:0}))
  bonus='';boost=false;rerolled=-1;groupNo=0;collective=false
  tiles={}
+ if(!premium)return
  const spots=shuffle(Array.from({length:finishLine-3},(_,i)=>i+2)).slice(0,finishLine===10?7:finishLine===15?9:12)
  const types=[...shuffle(Object.keys(tileInfo)),...shuffle(['gift','rocket','shield','steal','risk'])]
  spots.forEach((v,i)=>tiles[v]=types[i])
@@ -801,7 +805,7 @@ function newFace(){
  power[turnTeam].reroll=false;rerolled=diceFace;stage='board';rollDice()
 }
 function hand(){
- if(screenMode||bonus)return ''
+ if(!premium||bonus)return ''
  const p=power[turnTeam]
  return '<div class="hand">'+(p.half?btn('50/50 · lleva una opció','useHalf()',''):'')+(p.double?btn('×2 · doble o res','useDouble()',''):boost?'<b>×2 activat</b>':'')+'</div>'
 }
@@ -989,6 +993,7 @@ function awards(){
 }
 
 function raceStart(){
+ premium=!screenMode&&document.querySelector('input[name="edition"]:checked')?.value==='premium'
  unlock();live=true
  level=Number(document.querySelector('input[name="difficulty"]:checked')?.value ?? 1)
  seconds=Number(document.querySelector('input[name="duration"]:checked').value)
@@ -1012,7 +1017,7 @@ function raceBoard(){
  const cells=stops.map(([x,y],i)=>{
  const here=teams.map((_,j)=>j).filter(j=>scores[j]===i)
  const fill=i===0?'#99e3ca':i===finishLine?'#ffda5d':['#ffac82','#fff5dc','#cbb8ff','#ffdb77','#9edff3'][i%5]
- const symbol=!screenMode&&tiles[i]?tileInfo[tiles[i]][0]:''
+ const symbol=premium&&tiles[i]?tileInfo[tiles[i]][0]:''
  const label=i===0?'INICI':i===finishLine?'META':i
  const pieces=here.map((j,m)=>{
  const cols=here.length>4?4:Math.min(2,here.length),rows=Math.ceil(here.length/cols)
@@ -1038,10 +1043,10 @@ function raceBoard(){
  <text x="500" y="364" font-size="23">${over?'META':'+'+steps()+' CASELLES'}</text>
  ${cells}</svg>`
  el('nav').onclick=leave;el('nav').textContent=over?'← Inici':'Eixim'
- app.innerHTML=`<section class="boardView ${!screenMode&&scores.some(v=>v>=finishLine-3)?'lit':''}"><div>${table}</div><aside>${over?celebration(scores.flatMap((v,i)=>v===finishLine?[i]:[])):''}<small>${screenMode?'Cinema i sèries':'La volta a la taula'} · ${levels[level]}</small><h2>${over?winners():'Torn de '+team(turnTeam)}</h2>
- ${over?(screenMode?'':'<button class="dark" onclick="showAwards()">🏅 Pòdium i premis</button>')+btn('Nova partida','editTeams(12)')+btn('Altres jocs','miniMenu()',''):screenMode?btn('🍿 Comencem la prova','screenPlay()'):scores[turnTeam]===finishLine-1?btn('🏁 Prova final','finalReady()'):btn('🎲 Tira el dau','rollDice()')}
- ${!screenMode&&!over?rules():''}
- <div class="positions">${teams.map((t,i)=>`<div class="${i===turnTeam&&!over?'activeTeam':''}"><span>${team(i)}${!screenMode&&power[i].shield?" 🛡️"+power[i].shield:""}${t.name&&t.members?'<br><small>'+safe(t.members)+'</small>':''}</span><b>${scores[i]}/${finishLine}</b></div>`).join('')}</div></aside></section>${over&&!screenMode?awards():""}`
+ app.innerHTML=`<section class="boardView ${premium&&scores.some(v=>v>=finishLine-3)?'lit':''}"><div>${table}</div><aside>${over?celebration(scores.flatMap((v,i)=>v===finishLine?[i]:[])):''}<small>${screenMode?'Cinema i sèries':premium?'La volta a la taula · Premium':'La volta a la taula'} · ${levels[level]}</small><h2>${over?winners():'Torn de '+team(turnTeam)}</h2>
+ ${over?(!premium?'':'<button class="dark" onclick="showAwards()">🏅 Pòdium i premis</button>')+btn('Nova partida','editTeams(12)')+btn('Altres jocs','miniMenu()',''):screenMode?btn('🍿 Comencem la prova','screenPlay()'):premium&&scores[turnTeam]===finishLine-1?btn('🏁 Prova final','finalReady()'):btn('🎲 Tira el dau','rollDice()')}
+ ${premium&&!over?rules():''}
+ <div class="positions">${teams.map((t,i)=>`<div class="${i===turnTeam&&!over?'activeTeam':''}"><span>${team(i)}${premium&&power[i].shield?" 🛡️"+power[i].shield:""}${t.name&&t.members?'<br><small>'+safe(t.members)+'</small>':''}</span><b>${scores[i]}/${finishLine}</b></div>`).join('')}</div></aside></section>${over&&premium?awards():""}`
  window.scrollTo(0,0)
 }
 function makeChallenge(k){
@@ -1082,7 +1087,7 @@ function makeChallenge(k){
  return {prompt,display,preview,right,options}
 }
 function raceHead(){
- if(!screenMode&&bonus)return '<small>'+team(turnTeam)+(bonus==='final'?' · 🏁 Prova final':' · 🔥 Tot o res')+'</small>'
+ if(premium&&bonus)return '<small>'+team(turnTeam)+(bonus==='final'?' · 🏁 Prova final':' · 🔥 Tot o res')+'</small>'
  return '<small>'+team(turnTeam)+' · '+challenges[raceKind]+' · <span id="raceValue">+'+steps()*(boost?2:1)+' caselles</span></small>'}
 function screenPlay(){
  if(stage!=='board'||!live)return
@@ -1132,7 +1137,7 @@ function raceAnswer(i){
  stage='result'
  stop()
  const correct=challenge.options.indexOf(challenge.right),ok=i===correct
- if(!screenMode)return newResult(i,ok,correct)
+ if(premium)return newResult(i,ok,correct)
  gain=teams.map((_,j)=>ok&&j===turnTeam?Math.min(finishLine-scores[j],steps()):0)
  scores[turnTeam]+=gain[turnTeam]
  const arrived=gain[turnTeam]>0&&scores[turnTeam]===finishLine

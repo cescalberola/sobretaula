@@ -8,11 +8,32 @@ function press(pattern){
  if(!handler)throw Error(stage+' '+pattern+' '+handlers)
  eval(handler)
 }
+for(const mode of [12,13]){
+ setup(mode);raceSetup()
+ if(mode===12)assert(app.innerHTML.includes('name="edition" value="classic" checked'))
+ else assert(!app.innerHTML.includes('name="edition"'))
+ document.querySelector=s=>({value:s.includes('edition')?'classic':s.includes('difficulty')?1:10})
+ press(/raceStart/)
+ assert.equal(premium,false)
+ while(live){
+ assert(!app.innerHTML.includes('finalReady()')&&!app.innerHTML.includes('Caselles i comodins'))
+ if(mode===13)press(/screenPlay/)
+ else{press(/rollDice/);clearTimeout(partyTimer);landed();assert(!app.innerHTML.includes('newFace()'));press(/racePlay/)}
+ if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
+ if(stage==='preview')raceAsk()
+ assert(!app.innerHTML.includes('useDouble()'))
+ raceAnswer(challenge.options.indexOf(challenge.right))
+ press(/raceAdvance/)
+ assert(round<=6)
+ }
+ assert.deepEqual(scores,[10,10])
+ assert(!app.innerHTML.includes('showAwards()'))
+}
 let seen=new Set()
 for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  teams=Array.from({length:n},()=>({name:'',members:''}))
  setup(12);raceSetup()
- document.querySelector=s=>({value:s.includes('difficulty')?run%3:s.includes('duration')?10:[10,15,20][run%3]})
+ document.querySelector=s=>({value:s.includes('edition')?'premium':s.includes('difficulty')?run%3:s.includes('duration')?10:[10,15,20][run%3]})
  press(/raceStart/)
  while(live){
  if(round>100)throw Error('stuck')
