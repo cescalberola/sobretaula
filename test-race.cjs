@@ -1,0 +1,55 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const src=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const app={},window={scrollTo(){}},nodes={},document={getElementById:id=>nodes[id]??={},querySelectorAll:()=>[{},{},{}]}
+eval(src+`
+function press(pattern){
+ const handlers=[...app.innerHTML.matchAll(/onclick="([^"]+)"/g)].map(m=>m[1])
+ const handler=handlers.find(h=>pattern.test(h))
+ if(!handler)throw Error(stage+' '+pattern+' '+handlers)
+ eval(handler)
+}
+let seen=new Set()
+for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
+ teams=Array.from({length:n},()=>({name:'',members:''}))
+ setup(12);raceSetup()
+ document.querySelector=s=>({value:s.includes('difficulty')?run%3:s.includes('duration')?10:[10,15,20][run%3]})
+ press(/raceStart/)
+ while(live){
+ if(round>100)throw Error('stuck')
+ if(scores[turnTeam]===finishLine-1)press(/finalReady/)
+ else{
+ press(/rollDice/);clearTimeout(partyTimer);landed()
+ if(power[turnTeam].reroll&&round===1){const first=diceFace;press(/newFace/);clearTimeout(partyTimer);landed();assert.notEqual(first,diceFace)}
+ press(/racePlay/)
+ if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
+ if(stage==='preview')raceAsk()
+ if(round===1){press(/useHalf/);press(/useDouble/)}
+ }
+ for(let step=0;step<10;step++){
+ if(stage==='finalReady')press(/bonusQuestion/)
+ if(stage==='answer'){
+ const right=challenge.options.indexOf(challenge.right)
+ raceAnswer(rand(5)?right:(right+1)%3)
+ }
+ if(stage==='result'&&app.innerHTML.includes('eventTile()')){
+ seen.add(tiles[scores[turnTeam]]);press(/eventTile/)
+ if(stage==='tile'&&app.innerHTML.includes('targetTeam('))press(/targetTeam/)
+ if(stage==='tile'&&app.innerHTML.includes('bonusQuestion(')){press(/bonusQuestion/);continue}
+ }
+ if(stage==='result'&&app.innerHTML.includes('finalReady()')){press(/finalReady/);continue}
+ press(/endTurn/);break
+ }
+ if(stage==='groupReady'){
+ press(/groupStart/);press(/groupRecord/)
+ const b={parentElement:{querySelectorAll:()=>[]}}
+ teams.forEach((t,i)=>cast(i,rand(3),b))
+ press(/groupReveal/);press(/groupEnd/)
+ }
+ assert(scores.every(x=>x>=0&&x<=finishLine))
+ assert.equal(stage,'board')
+ }
+ assert(app.innerHTML.includes('Premis de la taula'))
+}
+assert.equal(seen.size,7)
+console.log('210 games passed',...seen)
+`)
