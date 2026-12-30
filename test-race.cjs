@@ -10,10 +10,24 @@ function press(pattern){
 }
 assert(teams.every(t=>t.name)&&teams[0].name!==teams[1].name)
 const originalQuery=document.querySelectorAll
-document.querySelectorAll=()=>teams.map(t=>({children:[{},{value:t.name},{value:t.members}]}))
-changeIcon(0,tokenPool[1])
-assert.equal(tokens[0],tokenPool[1])
-assert.equal(tokens[1],tokenPool[0])
+const initialTeams=teams.slice()
+while(teams.length<8)teams.push(newTeam(teams))
+const rows=teams.map(t=>({children:[{},{value:t.name},{},{value:'Anna'}]}))
+document.querySelectorAll=()=>rows
+rosterRows()
+assert(nodes.roster.innerHTML.includes('changeName(0,this)'))
+assert(nodes.roster.innerHTML.includes('changeIcon(0,this)'))
+for(let n=0;n<100;n++){
+ const i=n%8,old=tokens[i],name=teams[i].name
+ changeIcon(i,rows[i].children[0])
+ changeName(i,{previousElementSibling:rows[i].children[1]})
+ assert.notEqual(tokens[i],old)
+ assert.notEqual(teams[i].name,name)
+ assert.equal(teams[i].members,'Anna')
+ assert.equal(new Set(tokens).size,tokenPool.length)
+ assert.equal(new Set(teams.map(t=>t.name)).size,8)
+}
+teams=initialTeams
 document.querySelectorAll=originalQuery
 for(const mode of [12,13]){
  setup(mode)
