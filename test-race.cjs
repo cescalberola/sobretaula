@@ -57,6 +57,7 @@ for(const mode of [12,13]){
  assert.equal(app.innerHTML.includes('showAwards()'),mode===12)
  if(mode===12){
  assert(stats.every(s=>s.hits===10&&s.total===10&&s.best===10))
+ press(/showAwards/);assert(app.innerHTML.includes('Pòdium i classificació'));press(/showAwards/);
  assert(app.innerHTML.includes('Més encerts')&&app.innerHTML.includes('Imparables'))
  }
 }
@@ -101,6 +102,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  assert(scores.every(x=>x>=0&&x<=finishLine))
  assert.equal(stage,'board')
  }
+ press(/showAwards/);press(/showAwards/)
  assert(app.innerHTML.includes('Premis de la taula'))
 }
 assert.equal(seen.size,7)
