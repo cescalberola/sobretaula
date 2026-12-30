@@ -78,5 +78,17 @@ for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  assert(app.innerHTML.includes('Premis de la taula'))
 }
 assert.equal(seen.size,7)
+for(const edition of [false,true])for(const k of [3,5]){
+ premium=edition;raceKind=k;turnTeam=0;round=1;newSeason()
+ scores=teams.map(()=>0);challenge=makeChallenge(k)
+ nodes.raceClue={hidden:false}
+ seconds=0;raceAsk()
+ assert(extraTime)
+ assert.equal(nodes.raceClue.hidden,k===5)
+ assert(app.innerHTML.includes('id="raceClue"'))
+ for(let i=0;i<3;i++)assert(app.innerHTML.includes('raceAnswer('+i+')'))
+ raceAnswer(challenge.options.indexOf(challenge.right))
+ assert.equal(scores[0],2)
+}
 console.log('210 games passed',...seen)
 `)

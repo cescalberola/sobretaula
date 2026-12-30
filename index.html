@@ -1117,7 +1117,7 @@ function racePlay(topic){
 }
 function raceAsk(){
  stage='answer';extraTime=false
- panel(raceHead()+'<h2>'+challenge.prompt+'</h2>'+(challenge.display?'<div class="paper">'+challenge.display+'</div>':'')+'<div class="choices">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
+ panel(raceHead()+'<h2>'+challenge.prompt+'</h2>'+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
  if(raceKind>=11){
  el('time').innerHTML=btn('Passem sense respondre','raceAnswer(-1)','')
  el('bar').hidden=true
@@ -1125,6 +1125,7 @@ function raceAsk(){
  }
  countdown(seconds,()=>{
  extraTime=true
+ if(raceKind===5)el('raceClue').hidden=true
  el('time').innerHTML='<div class="extraTime">Temps extra · Encara podeu triar A, B o C</div>'+btn('Passem sense respondre','raceAnswer(-1)','')
  el('bar').hidden=true
  })
