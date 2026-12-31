@@ -96,7 +96,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30)+6;run++){
  if(power[turnTeam].reroll&&round===1){const first=diceFace;press(/newFace/);clearTimeout(partyTimer);landed();assert.notEqual(first,diceFace)}
  if(individual)assert(offered.every(i=>![6,7,8].includes(i)))
  press(/racePlay/)
- if(kids)assert([0,1,4,5,15,16,17,18].includes(raceKind))
+ if(kids)assert([0,1,4,5,15,16,17,18,19].includes(raceKind))
  if(individual)assert.notEqual(stage,"ready")
  if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
  if(stage==='preview')raceAsk()
@@ -177,12 +177,24 @@ for(let replay=0;replay<2;replay++){
  assert(scores.every(v=>v===4))
 }
 toggleKids(-2)
-for(let i=15;i<=18;i++){
+assert.equal(new Set(trends.flat().map(c=>c.prompt)).size,96)
+for(const pack of trends){
+ assert.equal(pack.length,32)
+ for(const card of pack)assert.equal(new Set(card.answers).size,3)
+}
+for(let band=0;band<=3;band++)for(let i=15;i<=19;i++){
+ const asked=new Set()
+ document.querySelector=s=>({value:s.includes('ages')?band:30})
  setup(i)
  document.querySelectorAll=()=>teams.map(t=>({children:[{},{value:t.name},{},{value:''}]}))
  saveTeams();press(/slangStart/)
  while(live){
  press(/slangAsk/)
+ if(i===19){
+ assert(!asked.has(challenge.prompt))
+ asked.add(challenge.prompt)
+ assert(trends[childLevel()].some(c=>c.prompt===challenge.prompt))
+ }
  assert.equal(new Set(challenge.options).size,3)
  assert(challenge.options.includes(challenge.right))
  raceAnswer(challenge.options.indexOf(challenge.right))

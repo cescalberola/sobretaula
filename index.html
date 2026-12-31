@@ -271,15 +271,15 @@ function home(){
  <svg aria-hidden="true" viewBox="0 0 400 205" stroke="#251f38" stroke-width="4" stroke-linejoin="round">
  ${['#ff9475','#ffda64','#fff9eb'].map((c,i)=>`<g transform="translate(${[127,273,200][i]} ${i===2?98:112}) rotate(${[-22,22,-4][i]})"><rect x="-55" y="-69" width="110" height="148" rx="15" fill="#251f38"/><rect x="-55" y="-75" width="110" height="148" rx="15" fill="${c}"/>${['<path d="M0 30L-30 0Q-39-35 0-19Q39-35 30 0Z" fill="#fff9eb"/>','<path d="M0-36L-25 6H-5L-9 37 26-9H6L10-36Z" fill="#ff9271"/>','<circle r="35" fill="#88debc"/><path d="M-12-10v9m24-9v9m-27 9q15 20 30 0" fill="none" stroke-linecap="round" stroke-width="6"/>'][i]}</g>`).join('')}
  <path d="M49 32v32M33 48h32m270-17v26m-13-13h26" stroke-linecap="round"/></svg>
- <span>Minijocs</span><small>${kids?4:individual?individualGames.length:14} jocs per a triar i jugar al vostre ritme</small><b>Tria un joc →</b></button></div>`
+ <span>Minijocs</span><small>${kids?5:individual?individualGames.length:14} jocs per a triar i jugar al vostre ritme</small><b>Tria un joc →</b></button></div>`
  window.scrollTo(0,0)
 }
 function miniMenu(page=0){
  stopCue();stop();live=false;g=-1
  el('nav').textContent='← Inici';el('nav').onclick=home
  window.scrollTo(0,0)
- const pages=kids?[[15,16,17,18]]:individual?[individualGames.slice(0,4),individualGames.slice(4,7),individualGames.slice(7)]:[[14,0,2,10],[13,4,8,11],[6,9,7],[5,3,1]]
- app.innerHTML=modePicker(-2)+(kids?'<h2 style="text-align:center">Minijocs infantils · Trieu un dibuix</h2>':'<nav class="pager">'+btn('← Arrere','miniMenu('+((page+pages.length-1)%pages.length)+')','')+'<span>Minijocs · '+(page+1)+' / '+pages.length+'</span>'+btn('Més jocs →','miniMenu('+((page+1)%pages.length)+')')+'</nav>')+'<div class="grid">'+pages[page].map(i=>{let [name,desc,color,time]=games[i];return (!individual&&i===13?'<h2 style="grid-column:1/-1;margin-top:18px">Per a endevinar en colla</h2>':'')+`<button class="card" style="--bg:${color}" onclick="setup(${i})"><small>${(i===1||i===3)?time:time.split("  ")[1]}</small><h2>${name}</h2><span>${desc}</span><b class="arrow">→</b>${(i===1||i===3)?icon(i):'<em aria-hidden="true">'+time.split(' ')[0]+'</em>'}</button>`}).join('')+'</div>'
+ const pages=kids?[[19,15,16],[17,18]]:individual?[individualGames.slice(0,4),individualGames.slice(4,7),individualGames.slice(7)]:[[14,0,2,10],[13,4,8,11],[6,9,7],[5,3,1]]
+ app.innerHTML=modePicker(-2)+('<nav class="pager">'+btn('← Arrere','miniMenu('+((page+pages.length-1)%pages.length)+')','')+'<span>Minijocs · '+(page+1)+' / '+pages.length+'</span>'+btn('Més jocs →','miniMenu('+((page+1)%pages.length)+')')+'</nav>')+'<div class="grid">'+pages[page].map(i=>{let [name,desc,color,time]=games[i];return (!individual&&i===13?'<h2 style="grid-column:1/-1;margin-top:18px">Per a endevinar en colla</h2>':'')+`<button class="card" style="--bg:${color}" onclick="setup(${i})"><small>${(i===1||i===3)?time:time.split("  ")[1]}</small><h2>${name}</h2><span>${desc}</span><b class="arrow">→</b>${(i===1||i===3)?icon(i):'<em aria-hidden="true">'+time.split(' ')[0]+'</em>'}</button>`}).join('')+'</div>'
 }
 function panel(html){
  const mini=g!==12||screenMode;el('nav').onclick=live?leave:mini?()=>miniMenu():home;el('nav').textContent=live?'Eixim':mini?'← Minijocs':'← Inici'
@@ -472,7 +472,8 @@ const kidsGames=[
  ['Qui soc?','Escolteu la pista i trobeu el dibuix.','#ffe18e','🐘  Endevinalles'],
  ['Què ve ara?','Completeu la sèrie de dibuixos.','#cbb8ff','🔵  Sèries'],
  ['Busca l’intrús','Quin dibuix no és del mateix grup?','#a2e3cd','🍎  Famílies'],
- ['Ulls de linx','Quin dibuix falta a la segona fila?','#ffb89d','🔎  Observació']
+ ['Ulls de linx','Quin dibuix falta a la segona fila?','#ffb89d','🔎  Observació'],
+ ['Què es porta?','Videojocs, sèries, música, esport i xarxes.','#93d8ff','🎮  Actualitat']
 ]
 games.push(...kidsGames)
 const riddles=`Tinc trompa i orelles enormes|🐘
@@ -508,7 +509,127 @@ Em xutes per marcar un gol|⚽
 Tinc cucurutxo i em desfaig amb la calor|🍦
 Soc un pastís amb espelmes per a bufar|🎂`.split('\n').map(line=>line.split('|'))
 const families=['🐱🐶🐭🐰🐻🐷','🍇🍉🍋🍒🍎🍐','🚗🚕🚲🚂🚌🚜','🎸🎹🎺🎻🥁🎷','⚽🏀🏈🎾🏐🏉','👕👗👖🧥👚👔'].map(x=>Array.from(x))
+const ageBands=['6–8 anys','9–10 anys','11–13 anys','Edats barrejades']
+let ageBand=3
+function agePicker(){
+ return raceOptions('ages','Edat dels participants',ageBands.map((label,i)=>[i,label]),ageBand)
+}
+function readAge(){
+ const choice=document.querySelector('input[name="ages"]:checked')
+ if(choice&&[0,1,2,3].includes(Number(choice.value)))ageBand=Number(choice.value)
+}
+function childLevel(){
+ return ageBand===3?[0,1,2,1][(round-1)%4]:ageBand
+}
+const trends=`🎮 En quin joc pots fer una casa amb blocs de terra?|Minecraft|Mario Kart|Just Dance
+🐶 Quin animal és Bluey?|Una gosseta|Una gateta|Una conilleta
+🐾 Quin equip de dibuixos rescata la gent amb cadells?|Patrulla Canina|Minions|Barrufets
+⚽ Què xutes en una partida d’EA Sports FC?|Un baló|Un disc|Un dau
+🎤 Què fas en un karaoke?|Cantar|Patinar|Cuinar
+🧱 Quines peces encaixen per a fer una ciutat de joguet?|LEGO|Cromos|Bales
+🏎️ En quin joc fas carreres i llances closques?|Mario Kart|Minecraft|Just Dance
+🕺 En quin joc copies els passos de ball de la pantalla?|Just Dance|Among Us|Brawl Stars
+📱 Quin dibuix sols tocar per fer una foto?|📷|🔔|🎧
+🎧 Què et poses per escoltar música sense molestar?|Auriculars|Ulleres|Guants
+🎬 Què compres per entrar al cinema?|Una entrada|Un comandament|Un micròfon
+🛴 Què et protegix el cap quan vas en patinet?|Un casc|Una bufanda|Una motxilla
+🐷 Quin animal és Peppa Pig?|Una porqueta|Una ovella|Una vaca
+🐈 A la casa de nines de Gabby hi ha molts…|Gats|Cavalls|Dofins
+🌊 En la pel·lícula Vaiana, per on viatja la protagonista?|Per la mar|Per la neu|Per l’espai
+❄️ Quin poder apareix en Frozen?|Fer gel|Aturar el temps|Parlar amb robots
+🍌 De quin color són quasi tots els Minions?|Groc|Verd|Blau
+🎵 Quin instrument toques amb baquetes?|🥁|🎸|🎺
+🦔 Quin animal blau corre molt en els jocs de Sonic?|Eriçó|Gat|Ànec
+🎮 Quin objecte té botons per controlar un videojoc a la tele?|Comandament|Carregador|Altaveu
+⚡ Quin esport jugues si vols fer una cistella?|Bàsquet|Futbol|Natació
+🧩 Què muntem amb peces per descobrir un dibuix?|Un puzle|Un dòmino|Un bingo
+🎥 Quin botó inicia un vídeo?|▶️|⏸️|🔇
+🌈 Quin emoji pots enviar si una broma et fa riure molt?|😂|😴|😡
+🦸 En quina pel·lícula ix una família amb superpoders?|Els Increïbles|Cars|Ratatouille
+🏊 Com es diu l’esport de fer llargs a la piscina?|Natació|Atletisme|Pàdel
+🎒 En quin joc portes una illa plena de veïns animals?|Animal Crossing|Rocket League|Tetris
+👾 Quin joc té peces que cauen i formen línies?|Tetris|Just Dance|Mario Kart
+🎨 Què pots fer amb una tauleta i un llapis digital?|Dibuixar|Unflar un globus|Tallar paper
+🕹️ Si jugueu en parella i heu de guanyar junts, què feu?|Cooperar|Fer trampes|Fer una pausa
+📺 Què veus si poses un capítol d’una sèrie de dibuixos?|Animació|Una recepta escrita|Un àlbum de cromos
+🐼 En Kung Fu Panda, quin esport de combat practiquen?|Kungfu|Esgrima|Boxa
+---
+🎮 En quin joc arreplegueu gemmes amb el vostre brawler?|Brawl Stars|Roblox|Mario Kart
+💎 Com es diu la moneda virtual de Roblox?|Robux|PaVos|Anells
+⛏️ Quina ferramenta de Minecraft és millor per a picar pedra?|Pic|Aixada|Tisores
+🚀 En Among Us, qui intenta sabotejar la nau?|L’impostor|La mascota|Tot el grup
+⚽ En Rocket League, amb què colpeges la pilota?|Cotxes|Raquetes|Motos d’aigua
+🚌 Quin vehicle vola abans de saltar en Fortnite Battle Royale?|Autobús|Tren|Submarí
+🎮 Quina consola té comandaments Joy-Con?|Nintendo Switch|PlayStation 5|Xbox Series X
+👗 Què dissenyes en Dress to Impress de Roblox?|Un conjunt de roba|Un estadi|Una granja
+🌱 Què cultives en Grow a Garden de Roblox?|Plantes|Robots|Guitarres
+🎤 A més de cantar, què fan les protagonistes de KPop Demon Hunters?|Cacen dimonis|Juguen a futbol|Exploren Mart
+🧠 Quina emoció nova arriba en Del revés 2?|Ansietat|Alegria|Tristesa
+⚡ Quin esport es juga en Inazuma Eleven?|Futbol|Rugbi|Hoquei
+🎵 D’on ve el K-pop?|Corea del Sud|Japó|Brasil
+🎬 En un cinema, què vol dir que una pel·li està doblada?|Han canviat les veus d’idioma|Dura el doble|Té dues pantalles
+🎧 Com es diu una llista de cançons en una app de música?|Playlist|Avatar|Pòdcast
+🏆 Quin esport practica Aitana Bonmatí?|Futbol|Bàsquet|Tenis
+🎾 Amb quina ferramenta juga Carlos Alcaraz?|Raqueta|Estic|Bat
+⚽ En quin esport destaca Lamine Yamal?|Futbol|Natació|Ciclisme
+📸 Com es diu una foto que et fas tu mateix?|Selfie|Remix|Tràiler
+🎞️ Quin vídeo curt anuncia una pel·lícula?|Tràiler|Tutorial|Directe
+🧑‍🚀 Què és l’avatar d’un joc?|La figura que et representa|El menú de so|La puntuació
+🎮 Què canvia normalment una skin?|L’aspecte|La connexió|La contrasenya
+💬 Què vol dir «GG» al final d’una partida?|Bona partida|Torna demà|No tinc bateria
+🎵 Què és un duet musical?|Dos intèrprets|Un concert sense públic|Un sol instrument trencat
+📱 Si un vídeo es fa viral, què ha passat?|El compartix molta gent|S’ha quedat sense so|S’ha gravat al revés
+🕹️ Què et permet un punt de control en un joc?|Continuar des d’allí|Canviar de tele|Jugar sense pantalla
+🎧 Què és un pòdcast?|Un programa per episodis que pots escoltar|Un tipus de teclat|Un filtre de foto
+👾 En Minecraft, quin monstre verd explota quan s’acosta?|Creeper|Enderman|Esquelet
+🏁 Què indica la bandera de quadres en una carrera?|El final|Una eixida falsa|Una parada obligatòria
+🎙️ Què fa qui comenta una partida en directe?|Narra el que passa|Dissenya la consola|Fabrica els comandaments
+🛹 Què portes als peus per a fer skate sobre una taula amb rodes?|Sabatilles|Aletes|Patins de gel
+🃏 En el joc UNO, què dius quan només et queda una carta?|UNO|Escac i mat|Bingo
+---
+🎮 En Brawl Stars, quin mode combina gols i habilitats?|Baló Brawl|Atrapagemmes|Supervivència
+🛠️ Amb quina eina es creen experiències per a Roblox?|Roblox Studio|Minecraft Dungeons|Unity Hub
+🧱 En Minecraft, quin material transmet senyals pels circuits?|Redstone|Obsidiana|Llana
+🌌 A quina dimensió porta un portal d’obsidiana encés en Minecraft?|Nether|End|Món normal
+🏝️ En Fortnite, què diferencia Zero Build del Battle Royale clàssic?|No pots construir|No hi ha tempesta|No pots córrer
+🧗 En Roblox, què és un obby?|Un circuit d’obstacles|Una moneda|Un filtre de veu
+🏆 En esports electrònics, què és una partida ranked?|Compta per a la classificació|És un tutorial|Només la pots mirar
+🎮 Si un joc té cross-play, qui pot jugar junts?|Gent de plataformes diferents|Només gent de la mateixa casa|Només qui té el mateix comandament
+🎤 Com es diu el trio protagonista de KPop Demon Hunters?|HUNTR/X|Saja Boys|BLACKPINK
+🎶 Quina cançó interpreta HUNTR/X en KPop Demon Hunters?|Golden|Soda Pop|Your Idol
+🎬 Quin grup rival apareix en KPop Demon Hunters?|Saja Boys|Stray Kids|BTS
+🎧 Quin estil mescla improvisació, rimes i batalles de versos?|Freestyle de rap|Òpera|Música simfònica
+📹 En un vídeo, què indiquen les sigles POV?|Punt de vista|Pausa obligatòria|Versió original
+💬 «Em falta el lore del grup». Què necessite saber?|La història que hi ha darrere|Qui està en línia|La data de demà
+🎮 Si un personatge és un NPC, qui el controla normalment?|El joc|Un altre jugador en línia|El públic
+😅 Quan algú diu «em fa cringe», què sent?|Vergonya aliena|Curiositat|Orgull
+🧢 Què vol dir «no cap» en un comentari en anglés?|Ho dic de veritat|No tinc cobertura|No vull jugar
+🔥 Què és el hype abans de l’estrena d’un joc?|L’expectació|La pantalla de càrrega|El preu final
+📱 Què fa un vídeo de tipus unboxing?|Mostra com s’obri un producte|Compara dos videojocs|Resumix una sèrie
+🎥 En una sèrie, què és un cliffhanger?|Un final que et deixa en suspens|Una escena falsa després dels crèdits|Un resum inicial
+🎼 Si algú fa una cover, què ha fet?|Una versió d’una cançó|Un anunci de ràdio|Una llista de reproducció
+⚽ Quin premi ha guanyat Aitana Bonmatí pel seu joc individual?|Pilota d’Or|Volta a França|Copa Davis
+🏀 En bàsquet, què significa fer un triple doble?|Arribar a dos dígits en tres estadístiques|Encistellar tres triples seguits|Guanyar tres pròrrogues
+🏎️ Què canvia un equip de Fórmula 1 en una parada habitual en boxes?|Pneumàtics|El número del pilot|El color del cotxe
+🎾 Quin torneig de tenis es juga sobre terra batuda a París?|Roland Garros|Wimbledon|Open d’Austràlia
+🎮 En un joc, què és un speedrun?|Acabar-lo tan ràpid com siga possible|Jugar sense música|Dissenyar un nivell
+🖥️ Què mesuren els FPS en un videojoc?|Imatges per segon|Punts per ronda|Minuts jugats
+🎞️ Què és un espòiler?|Revelar una sorpresa de la història|Doblar una escena|Gravar un assaig
+📲 Què és un filtre de realitat augmentada?|Afig efectes al que capta la càmera|Esborra tots els vídeos|Reduïx el volum
+🎧 En música, què és una col·laboració o feat.?|Artistes que participen en un mateix tema|Un disc sense veu|Una gira cancel·lada
+🏅 Quin esport urbà de ball va debutar als Jocs de París 2024?|Breaking|Parkour|Skateboarding
+💻 Què significa que un joc és cooperatiu?|Els participants treballen junts|Sempre guanya una sola persona|Només es juga fora de línia`.split('\n---\n').map(pack=>pack.split('\n').map(line=>{
+ const [prompt,right,...wrong]=line.split('|')
+ return {prompt,right,answers:[right,...wrong]}
+}))
 function kidsCard(k){
+ const age=childLevel()
+ if(k===19){
+  const key='trends'+age
+  if(!questionDecks[key]?.length)questionDecks[key]=shuffle(trends[age])
+  const card=questionDecks[key].pop()
+  return {...card,options:shuffle(card.answers),display:''}
+ }
  let prompt,right,options
  if(k===15){
   if(!questionDecks.riddles?.length)questionDecks.riddles=shuffle(riddles)
@@ -517,17 +638,17 @@ function kidsCard(k){
   options=[icon,...shuffle(riddles.map(r=>r[1]).filter(x=>x!==icon)).slice(0,2)]
  }else if(k===16){
   options=shuffle(pictures).slice(0,3)
-  const pattern=shuffle(['01','001','011','012'])[0]
-  const seq=pattern.repeat(3).slice(0,6).split('').map(i=>options[i])
-  right=seq.pop();prompt='Què ve ara?<br>'+seq.join(' ')+' ❓'
+  const pattern=shuffle([['01','001','011','012'],['0110','0012','0121','0211'],['01202','00121','01120','01210']][age])[0]
+  const seq=pattern.repeat(4).slice(0,6+age*2).split('').map(i=>options[i])
+  right=seq.pop();prompt='Què ve ara?<br>'+seq.join('')+' ❓'
  }else if(k===17){
   const [family,other]=shuffle(families)
   right=shuffle(other)[0];options=[right,...shuffle(family).slice(0,2)]
   prompt='Quin dibuix no és del mateix grup?'
  }else{
-  const row=shuffle(pictures).slice(0,5)
+  const row=shuffle(pictures).slice(0,5+age*2)
   options=shuffle(row).slice(0,3);right=options[0]
-  prompt='Quin falta en la segona fila?<br>'+row.join(' ')+'<br>'+row.filter(x=>x!==right).join(' ')
+  prompt='Quin falta en la segona fila?<br>'+row.join('')+'<br>'+ (age?shuffle(row.filter(x=>x!==right)):row.filter(x=>x!==right)).join('')
  }
  return {prompt,right,options:shuffle(options),display:''}
 }
@@ -585,7 +706,7 @@ function resizeTeams(n){
 }
 function saveTeams(){
  readTeams()
- if(g>=15)return panel('<h2>'+games[g][0]+'</h2><p>'+games[g][1]+' Quatre torns per participant. Podeu llegir la pista en veu alta i triar A, B o C.</p>'+raceOptions('duration','Temps',[15,20,30].map(t=>[t,t+' s']),30)+btn('Som-hi!','slangStart()')+btn('Edita els noms','editTeams('+g+')',''))
+ if(g>=15)return panel('<h2>'+games[g][0]+'</h2><p>'+games[g][1]+' Quatre torns per participant. Podeu llegir la pista en veu alta i triar A, B o C.</p>'+agePicker()+raceOptions('duration','Temps',[15,20,30].map(t=>[t,t+' s']),30)+btn('Som-hi!','slangStart()')+btn('Edita els noms','editTeams('+g+')',''))
  if(g===14)return slangSetup()
  if(g===12)return raceSetup()
  prepare(g)
@@ -942,6 +1063,7 @@ function standingsForSlang(){
  return '<p>'+teams.map((_,i)=>team(i)).join(' · ')+'</p>'
 }
 function slangStart(){
+ if(kids)readAge()
  unlock();live=true;round=1;turnTeam=0;scores=teams.map(()=>0)
  const duration=document.querySelector('input[name="duration"]:checked')
  if(duration)seconds=Number(duration.value)
@@ -991,7 +1113,7 @@ function drawQuestion(k){
 
 let lastTopic,previousTopics,topicDecks,offered,diceFace
 function playableTopics(){
- if(kids)return [0,1,5,10,11,12,13]
+ if(kids)return [0,1,5,10,11,12,13,14]
  return themes.slice(0,10).map((_,i)=>i).filter(i=>!individual||!themes[i][2].some(k=>k>=11&&k<=13))
 }
 function availableTopics(){
@@ -1083,7 +1205,7 @@ function editionPicker(){
 function raceSetup(){
  panel('<h2>Trieu la vostra cursa</h2>'+(screenMode?'<p>Cada participant alterna preguntes de cinema i de sèries, sense tirar el dau.</p>':'<p>Cada participant tira el dau en el seu torn. Si ix l’estrela, tria entre dos temes.</p><div class="themeList">'+playableTopics().map(i=>themes[i]).map(([icon,name])=>'<span>'+icon+' '+name+'</span>').join('')+'</div>')+
  (screenMode?'':editionPicker())+
- (kids?'<p>🌈 Infantil · Un adult pot llegir les pistes en veu alta.</p>':raceOptions('difficulty','Dificultat',levels.map((name,i)=>[i,name]),1))+
+ (kids?agePicker():raceOptions('difficulty','Dificultat',levels.map((name,i)=>[i,name]),1))+
  raceOptions('lengthRace','Recorregut',[[10,'Cursa popular','10 km'],[21,'Mitja marató','21 km'],[42,'Marató','42 km']],kids?10:21)+
  raceOptions('duration','Temps per a respondre',(kids?[15,20,30]:[5,10,15,20]).map(t=>[t,t+' s']),kids?30:10)+
  '<p>Toqueu A, B o C per a veure la solució al moment. Si sona l’avís abans de triar, encara podreu respondre.</p>'+
@@ -1213,7 +1335,7 @@ function targetTeam(j){
 function bonusQuestion(type){
  if(!['tile','finalReady'].includes(stage))return
  bonus=type;boost=false
- raceKind=shuffle((kids?[15,16,17,18]:[9,2,10,6,7,8]).filter(k=>k!==raceKind))[0]
+ raceKind=shuffle((kids?[15,16,17,18,19]:[9,2,10,6,7,8]).filter(k=>k!==raceKind))[0]
  challenge=makeChallenge(raceKind);raceAsk()
 }
 function newResult(i,ok,correct){
@@ -1281,7 +1403,7 @@ function groupStart(){
  }else if(groupKind===1){
  const pool=banks[2][9],card=pool[rand(pool.length)]
  groupCard={...card,options:shuffle(card.answers)}
- }else groupCard=kids?kidsCard(15+rand(4)):drawQuestion(shuffle([2,10,9,7])[0])
+ }else groupCard=kids?kidsCard(15+rand(5)):drawQuestion(shuffle([2,10,9,7])[0])
  groupVotes=teams.map(()=>null)
  panel(groupPrompt()+clockHtml()+btn('Ja ho tenim · Votem','groupRecord()'))
  countdown(seconds,groupRecord)
@@ -1338,6 +1460,7 @@ function awards(prizes=false){
 }
 
 function raceStart(){
+ if(kids)readAge()
  premium=!screenMode&&document.querySelector('input[name="edition"]:checked')?.value==='premium'
  unlock();live=true
  level=kids?0:Number(document.querySelector('input[name="difficulty"]:checked')?.value ?? 1)
@@ -1389,7 +1512,7 @@ function raceBoard(){
  <text x="500" y="364" font-size="23">${over?'META':'+'+steps()+' KM'}</text>
  ${cells}</svg>`
  el('nav').onclick=leave;el('nav').textContent=over?'← Inici':'Eixim'
- app.innerHTML=`<section class="boardView ${premium&&scores.some(v=>v>=finishLine-3)?'lit':''}"><div>${table}</div><aside>${over?celebration(scores.flatMap((v,i)=>v===finishLine?[i]:[])):''}<small>${screenMode?'Cinema i sèries':premium?'👑 Premium':'🎲 Clàssica'} · ${kids?'🌈 Infantil':levels[level]}</small><h2>${over?winners():'Torn de '+team(turnTeam)}</h2>
+ app.innerHTML=`<section class="boardView ${premium&&scores.some(v=>v>=finishLine-3)?'lit':''}"><div>${table}</div><aside>${over?celebration(scores.flatMap((v,i)=>v===finishLine?[i]:[])):''}<small>${screenMode?'Cinema i sèries':premium?'👑 Premium':'🎲 Clàssica'} · ${kids?'🌈 '+ageBands[ageBand]:levels[level]}</small><h2>${over?winners():'Torn de '+team(turnTeam)}</h2>
  ${over?(screenMode?'':'<button class="dark" onclick="showAwards()">🏅 Pòdium i premis</button>')+btn('Nova partida','editTeams(12)')+btn('Altres jocs','miniMenu()',''):screenMode?btn('🍿 Comencem la prova','screenPlay()'):premium&&scores[turnTeam]===finishLine-1?btn('🏁 Prova final','finalReady()'):btn('🎲 Tira el dau','rollDice()')}
  ${premium&&!over?rules():''}
  <div class="positions">${teams.map((t,i)=>`<div class="${i===turnTeam&&!over?'activeTeam':''}"><span>${team(i)}${premium&&power[i].shield?" 🛡️"+power[i].shield:""}${t.name&&t.members?'<br><small>'+safe(t.members)+'</small>':''}</span><b>${scores[i]}/${finishLine} km</b></div>`).join('')}</div></aside></section>`
@@ -1399,7 +1522,7 @@ function makeChallenge(k){
  if(k>=15)return kidsCard(k)
  if(k>=11&&k<=13)return actingCard(k)
  if(k===2||k>=6)return drawQuestion(k)
- const p=shuffle(pictures),size=kids?4:[6,8,10][level]
+ const p=shuffle(pictures),size=kids?4+2*childLevel():[6,8,10][level]
  const pic=(s,columns=5)=>'<div class="symbols pool" style="--cols:'+columns+'">'+s.map(v=>'<span>'+v+'</span>').join('')+'</div>'
  let prompt,display='',preview='',right,options
  if(k===0){
@@ -1409,7 +1532,7 @@ function makeChallenge(k){
  prompt='Qui ha desaparegut?';options=shuffle([right,p[size],p[size+1]])
  }
  if(k===1){
- const seq=p.slice(0,3+level)
+ const seq=p.slice(0,3+(kids?childLevel():level))
  function swap(i){const v=[...seq];[v[i],v[i+1]]=[v[i+1],v[i]];return v.join('')}
  right=seq.join('');options=shuffle([right,swap(0),swap(seq.length-2)])
  preview=pic(seq,seq.length);prompt='Quin era l’orde exacte?'
@@ -1428,7 +1551,7 @@ function makeChallenge(k){
  options=[right,...shuffle(numbers.filter(n=>n!==right)).slice(0,2)].sort((a,b)=>a-b)
  }
  if(k===5){
- right=p[0];display=pic(shuffle([...p.slice(0,kids?7:[11,19,29][level]),right]),4+level)
+ right=p[0];display=pic(shuffle([...p.slice(0,kids?7+4*childLevel():[11,19,29][level]),right]),4+level)
  prompt='Quin apareix dos vegades?';options=shuffle(p.slice(0,3))
  }
  return {prompt,display,preview,right,options}
@@ -1460,7 +1583,7 @@ function raceAsk(){
  stage='answer';extraTime=false
  const prompt='<h2>'+challenge.prompt+'</h2>'
  const question=raceKind===14?'<div id="raceClue"><p>'+(challenge.filled?'Quina expressió falta?':'Què vol dir l’expressió destacada?')+'</p>'+prompt+'</div>':prompt
- panel(raceHead()+question+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices'+(kids&&raceKind>=15?' pictureAnswers':'')+'">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
+ panel(raceHead()+question+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices'+(kids&&raceKind>=15&&raceKind<=18?' pictureAnswers':'')+'">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
  if(raceKind>=11&&raceKind<=13){
  el('time').innerHTML=btn('Passem sense respondre','raceAnswer(-1)','')
  el('bar').hidden=true
