@@ -40,7 +40,13 @@ for(let page=0;page<3;page++){
 }
 setup(12)
 assert(!nodes.roster.innerHTML.includes('Integrants'))
-assert(!app.innerHTML.includes('resizeTeams'))
+assert(app.innerHTML.includes('resizeTeams'))
+document.querySelectorAll=()=>teams.map(t=>({children:[{},{value:t.name}]}))
+for(let i=0;i<8;i++)resizeTeams(1)
+assert.equal(teams.length,8)
+resizeTeams(-1)
+assert.equal(teams.length,7)
+document.querySelectorAll=originalQuery
 assert.deepEqual(playableTopics(),[0,1,2,3,4,5,9])
 switchPlayers(0,-2)
 assert.equal(teams,initialTeams)
@@ -74,8 +80,9 @@ for(const mode of [12,13]){
  }
 }
 let seen=new Set()
-for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30);run++){
- duo=run>=30
+for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30)+6;run++){
+ kids=run>=(n===2?60:30)
+ individual=kids?run%2===0:run>=30
  teams=Array.from({length:n},()=>({name:'',members:''}))
  setup(12);raceSetup()
  document.querySelector=s=>({value:s.includes('edition')?'premium':s.includes('difficulty')?run%3:s.includes('duration')?10:[10,21,42][run%3]})
@@ -87,9 +94,10 @@ for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30);run++){
  else{
  press(/rollDice/);clearTimeout(partyTimer);landed()
  if(power[turnTeam].reroll&&round===1){const first=diceFace;press(/newFace/);clearTimeout(partyTimer);landed();assert.notEqual(first,diceFace)}
- if(duo)assert(offered.every(i=>![6,7,8].includes(i)))
+ if(individual)assert(offered.every(i=>![6,7,8].includes(i)))
  press(/racePlay/)
- if(duo)assert.notEqual(stage,"ready")
+ if(kids)assert([0,1,4,5,15,16,17,18].includes(raceKind))
+ if(individual)assert.notEqual(stage,"ready")
  if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
  if(stage==='preview')raceAsk()
  if(round===1){press(/useHalf/);press(/useDouble/)}
@@ -108,7 +116,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30);run++){
  if(stage==='result'&&app.innerHTML.includes('finalReady()')){press(/finalReady/);continue}
  press(/endTurn/);break
  }
- if(duo)assert.notEqual(stage,'groupReady')
+ if(individual)assert.notEqual(stage,'groupReady')
  if(stage==='groupReady'){
  press(/groupStart/);press(/groupRecord/)
  const b={parentElement:{querySelectorAll:()=>[]}}
@@ -121,7 +129,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30);run++){
  press(/showAwards/);press(/showAwards/)
  assert(app.innerHTML.includes('Premis de la taula'))
 }
-assert.equal(seen.size,7)
+kids=false;individual=false;assert.equal(seen.size,7)
 for(const edition of [false,true])for(const k of [3,5,14]){
  premium=edition;raceKind=k;turnTeam=0;round=1;newSeason()
  scores=teams.map(()=>0);challenge=makeChallenge(k)
@@ -168,5 +176,19 @@ for(let replay=0;replay<2;replay++){
  assert.equal(phrases.size,32)
  assert(scores.every(v=>v===4))
 }
-console.log('240 games passed',...seen)
+toggleKids(-2)
+for(let i=15;i<=18;i++){
+ setup(i)
+ document.querySelectorAll=()=>teams.map(t=>({children:[{},{value:t.name},{},{value:''}]}))
+ saveTeams();press(/slangStart/)
+ while(live){
+ press(/slangAsk/)
+ assert.equal(new Set(challenge.options).size,3)
+ assert(challenge.options.includes(challenge.right))
+ raceAnswer(challenge.options.indexOf(challenge.right))
+ press(/slangNext/)
+ }
+ assert(scores.every(v=>v===4))
+}
+console.log('282 games passed',...seen)
 `)
