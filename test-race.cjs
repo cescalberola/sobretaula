@@ -128,7 +128,13 @@ for(let replay=0;replay<2;replay++){
  press(/slangStart/)
  const phrases=new Set()
  while(live){
+ seconds=0
+ nodes.slangTerm={}
  press(/slangAsk/)
+ assert(extraTime)
+ assert(app.innerHTML.includes('id="slangTerm"'))
+ assert.equal(nodes.slangTerm.textContent,'…')
+ for(let i=0;i<3;i++)assert(app.innerHTML.includes('raceAnswer('+i+')'))
  assert(!phrases.has(challenge.prompt))
  phrases.add(challenge.prompt)
  raceAnswer(challenge.options.indexOf(challenge.right))
