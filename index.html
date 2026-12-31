@@ -786,9 +786,49 @@ Ha eixit a cantar, ha desafinat i ha perdut mil <mark>punts d’aura</mark>.|Ha 
  const [phrase,...answers]=line.split('|')
  return {prompt:'«'+phrase+'»',display:'',answers,right:answers[0]}
 })
-banks.forEach((bank,i)=>bank[14]=slangCards.slice(i*12,i*12+12))
+const gapCards=`He vist un pingüí en patinet al mercat. Quina cosa més ___!|random|viral|prèmium
+No em contes només que han renyit. Vull tots els detalls, vull ___!|salseo|silenci|flow
+He enviat la foto al grup equivocat. Ara vull que em menge la terra. Quin ___!|lache|hype|ritme
+Si vols dir-m’ho en privat, envia’m un ___.|DM|feed|trend
+Ens hem donat «m’agrada» mútuament en Tinder. Hem fet ___!|match|ghosting|spam
+Tota la classe fa el mateix ball de moda. Ens sumem al ___?|trend|xat|drama
+Deixa d’enviar el mateix anunci vint vegades. Això és ___!|spam|unboxing|lore
+Esta foto desapareixerà en 24 hores perquè l’he pujada a una ___ d’Instagram.|story|bio|playlist
+M’encanta com es mou amb la música. Quin ___ que té!|flow|spoiler|beef
+Tinc totes les cançons del viatge en una ___ de Spotify.|playlist|selfie|story
+No és una gravació. Està contestant preguntes ara mateix en un ___.|live|tràiler|podcast gravat
+Per a eixir tota la colla en la foto, allargue el braç i em faig una ___.|selfie|bio|story de text
+Des que entrena està millor que mai. Està en el seu ___.|prime|flop|bucle
+Abans no s’atrevia a parlar i ara lliga fins a la cua del forn. Quin ___!|rizz|FOMO|bait
+Esperaven mil persones al concert i n’han vingut tres. Quin ___!|flop|boom|hit
+Ha passat de vestir amb un sac a semblar de passarel·la. Quin ___!|glow up|unfollow|fail
+M’escolta i respecta els meus límits. Això és una ___.|green flag|red flag|fake news
+Per descobrir on va de vacances, m’he posat a ___ el seu perfil fins a les fotos de 2017.|stalkear|silenciar|bloquejar
+Ja no vull seguir eixe compte. Li faré ___ sense bloquejar-lo.|unfollow|match|zoom
+Enhorabona! Has guanyat el torneig tu a soles. Eres el ___, el millor de tots els temps.|GOAT|NPC|bot
+Les notícies que corren pel grup són inventades. Són ___.|fake news|stories|selfies
+No puc jugar ara. Estic lluny del teclat. Al xat he posat «___».|AFK|GG|LOL
+Acabem la partida i escric «___» per dir que ha sigut una bona partida.|GG|DM|POV
+Quin gir de guió! Resulta que el detectiu era el lladre. Quin ___!|plot twist|flashback|cameo
+He penjat una foto amb la meua parella, amb nom i cognoms. S’han acabat les indirectes. És el ___ oficial.|hard launch|soft launch|ghosting
+Mai em respon als missatges, però continua mirant totes les meues històries. Em fa ___.|orbiting|unboxing|speedrunning
+Crec que conec l’actor de tant veure’l en entrevistes, però ell no sap ni que existisc. La meua relació amb l’actor és ___.|parasocial|recíproca|laboral
+Un error en el joc em deixa travessar les parets. He descobert un ___.|glitch|skin|lobby
+He canviat l’aspecte del personatge sense tocar les habilitats. M’he comprat una ___.|skin|loot box|beta
+Els creadors han reduït a la meitat la força de la meua espasa. L’han ___.|nerfejada|bufada|banejada
+M’han expulsat del servidor per fer trampes. M’han ___.|banejat|fitxat|buffat
+M’he inventat un final alternatiu de la saga i l’he publicat al fòrum. És un ___.|fanfic|remake oficial|teaser oficial
+El grup no ho ha confirmat, però en la meua versió personal de la història els protagonistes són cosins. És el meu ___.|headcanon|càsting|spoiler oficial
+L’algoritme em recomana vídeos de paelles sense parar. Tinc el ___ de TikTok ple d’arròs.|For You|carret de compra|grup privat
+He passat tantes hores mirant vídeos absurds que ja parle com ells. Tinc el cervell fregit de tant ___.|brainrot|networking|mindfulness
+En lloc d’enviar-me el vídeo sencer, m’ha passat un fragment de deu segons del directe. És un ___.|clip|fil|feed`.split('\n').map(line=>{
+ const [phrase,...answers]=line.split('|')
+ const prompt='«'+phrase.replace('___','<mark>_____</mark>')+'»'
+ return {prompt,answers,right:answers[0],display:'',filled:prompt.replace('_____',answers[0])}
+})
+banks.forEach((bank,i)=>bank[14]=[...slangCards.slice(i*12,i*12+12),...gapCards.slice(i*12,i*12+12)])
 function slangSetup(){
- panel('<h2>💬 Què vol dir?</h2><p>Llegiu la frase en veu alta i trieu què vol dir en eixe context. Cada equip juga quatre torns. Cada encert val un punt.</p>'+standingsForSlang()+raceOptions('duration','Temps per a respondre',[10,15,20].map(t=>[t,t+' s']),15)+btn('Som-hi!','slangStart()')+btn('Edita els equips','editTeams(14)',''))
+ panel('<h2>💬 Què dius, bro?</h2><p>Alterneu entre endevinar el significat i completar la frase amb l’expressió que falta. Cada equip juga quatre torns. Cada encert val un punt.</p>'+standingsForSlang()+raceOptions('duration','Temps per a respondre',[10,15,20].map(t=>[t,t+' s']),15)+btn('Som-hi!','slangStart()')+btn('Edita els equips','editTeams(14)',''))
 }
 function standingsForSlang(){
  return '<p>'+teams.map((_,i)=>team(i)).join(' · ')+'</p>'
@@ -797,7 +837,7 @@ function slangStart(){
  unlock();live=true;round=1;turnTeam=0;scores=teams.map(()=>0)
  const duration=document.querySelector('input[name="duration"]:checked')
  if(duration)seconds=Number(duration.value)
- questionDecks={14:shuffle(slangCards)}
+ questionDecks={14:shuffle(slangCards),gap:shuffle(gapCards)}
  raceKind=14;level=0
  slangTurn()
 }
@@ -827,9 +867,17 @@ function slangNext(){
 let premium=false
 let questionDecks,screenMode,nextScreen
 function drawQuestion(k){
- const pool=banks[level][k]
- if(!questionDecks[k]?.length)questionDecks[k]=shuffle(pool)
- const card=questionDecks[k].pop()
+ let key=k
+ if(k===14){
+  const gap=g===14?round%2===0:(questionDecks.nextGap??=!!rand(2))
+  questionDecks.nextGap=!gap
+  if(gap)key='gap'
+ }
+ if(!questionDecks[key]?.length){
+  const pool=banks[level][k]
+  questionDecks[key]=shuffle(k===14?pool.filter(c=>!!c.filled===(key==='gap')):pool)
+ }
+ const card=questionDecks[key].pop()
  return {...card,options:shuffle(card.answers)}
 }
 
@@ -1283,7 +1331,7 @@ function racePlay(topic){
 function raceAsk(){
  stage='answer';extraTime=false
  const prompt='<h2>'+challenge.prompt+'</h2>'
- const question=raceKind===14?'<div id="raceClue"><p>Què vol dir l’expressió destacada?</p>'+prompt+'</div>':prompt
+ const question=raceKind===14?'<div id="raceClue"><p>'+(challenge.filled?'Quina expressió falta?':'Què vol dir l’expressió destacada?')+'</p>'+prompt+'</div>':prompt
  panel(raceHead()+question+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
  if(raceKind>=11&&raceKind<=13){
  el('time').innerHTML=btn('Passem sense respondre','raceAnswer(-1)','')
@@ -1312,6 +1360,10 @@ function raceAnswer(i){
  stage='result'
  stop()
  const correct=challenge.options.indexOf(challenge.right),ok=i===correct
+ if(challenge.filled){
+  challenge.prompt=challenge.filled
+  if(g!==14)challenge.display='<p>'+challenge.filled+'</p>'
+ }
  if(g===14)return slangResult(ok,correct)
  if(premium)return newResult(i,ok,correct)
  if(!screenMode)logTurn(turnTeam,ok,raceKind,extraTime&&i>=0)
@@ -1320,7 +1372,7 @@ function raceAnswer(i){
  const arrived=gain[turnTeam]>0&&scores[turnTeam]===finishLine
  unlock();playCue(arrived?'win':ok?'hit':'miss')
  if(arrived){
- panel(celebration([turnTeam])+'<h2>'+team(turnTeam)+' arriba a meta!</h2><div class="paper"><small>Resposta correcta</small><h3>'+'ABC'[correct]+' · '+safe(challenge.right)+'</h3></div>'+btn(turnTeam===teams.length-1?'Veure el resultat final':'Continuem l’última ronda','raceAdvance()'))
+ panel(celebration([turnTeam])+'<h2>'+team(turnTeam)+' arriba a meta!</h2><div class="paper"><small>Resposta correcta</small><h3>'+'ABC'[correct]+' · '+safe(challenge.right)+'</h3>'+(challenge.filled||'')+'</div>'+btn(turnTeam===teams.length-1?'Veure el resultat final':'Continuem l’última ronda','raceAdvance()'))
  return
  }
  panel(raceHead()+'<h2>'+(ok?'Encert! +'+gain[turnTeam]+' km':i<0?'Sense resposta':'Errada! Heu triat '+ 'ABC'[i])+'</h2><div class="paper"><small>Resposta correcta</small><h3>'+'ABC'[correct]+' · '+safe(challenge.right)+'</h3>'+(challenge.preview||challenge.display)+'</div>'+btn('Torna al tauler','raceAdvance()'))

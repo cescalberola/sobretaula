@@ -120,7 +120,14 @@ for(const edition of [false,true])for(const k of [3,5,14]){
 }
 assert.equal(new Set(slangCards.map(c=>c.prompt)).size,36)
 for(const card of slangCards)assert.equal(new Set(card.answers).size,3)
-for(const bank of banks)assert.equal(bank[14].length,12)
+for(const bank of banks){
+ assert.equal(bank[14].length,24)
+ assert.equal(bank[14].filter(c=>c.filled).length,12)
+}
+for(const c of gapCards){
+ assert.equal(new Set(c.answers).size,3)
+ assert(c.filled.includes('<mark>'+c.right+'</mark>'))
+}
 miniMenu();press(/^setup.14/)
 slangSetup()
 document.querySelector=()=>({value:15})
@@ -135,9 +142,11 @@ for(let replay=0;replay<2;replay++){
  assert(app.innerHTML.includes('id="raceClue"'))
  assert.equal(nodes.raceClue.hidden,true)
  for(let i=0;i<3;i++)assert(app.innerHTML.includes('raceAnswer('+i+')'))
+ assert.equal(!!challenge.filled,round%2===0)
  assert(!phrases.has(challenge.prompt))
  phrases.add(challenge.prompt)
  raceAnswer(challenge.options.indexOf(challenge.right))
+ if(challenge.filled)assert(app.innerHTML.includes(challenge.filled))
  press(/slangNext/)
  }
  assert.equal(phrases.size,32)
