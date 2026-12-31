@@ -67,7 +67,20 @@ main,header{width:min(1200px,94%)}.panel{max-width:1100px;margin:2vh auto;paddin
 @keyframes confettiFall{to{transform:translate(var(--drift),calc(100vh + 100px)) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.rain{display:none}.podium span{animation:none}}
 
-.guide{background:#fff5da;border:2px solid;border-radius:14px;padding:10px;margin:10px 0;text-align:left}.guide summary{font-weight:bold;cursor:pointer}.guide p{font-size:17px}
+header{position:relative;z-index:6;flex:none;padding-top:max(18px,env(safe-area-inset-top,0px))}
+header button{position:relative;min-height:48px;min-width:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+header button::before{content:"";position:absolute;inset:-6px -4px}
+header button:active{transform:none;filter:brightness(.92)}
+#brand svg{pointer-events:none}
+#app .helpLinks{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+#app .helpLinks button,#app .boardView .guide{font-size:17px;padding:9px 14px;width:auto}
+.guide{background:#fff5da}
+#guideModal{width:min(720px,94vw);max-height:94dvh;padding:clamp(14px,3vh,28px)}
+#guideModal h2{margin:0;font-size:clamp(22px,3vw,32px)}
+#guideModal p{margin:10px 0}
+#guideModal nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+#guideModal nav button{padding:10px 14px}
+#guideModal::backdrop{background:#201937aa}
 .panel .hand{display:flex;justify-content:center;align-items:center;gap:12px}.panel .hand button{font-size:clamp(15px,1.8vw,22px);width:auto;background:#ffe48c}
 .ballot{display:grid;grid-template-columns:2fr repeat(3,1fr) 1.4fr;align-items:center;gap:7px}.ballot button[aria-pressed=true]{color:white;background:#312450}
 .lit .cloth{background:#653580;box-shadow:0 0 34px 7px #ffbd38}.sprint{background:#342451;color:white;border-radius:22px;padding:18px;margin:12px auto}
@@ -127,7 +140,7 @@ mark{color:#fff;background:#482987;border-radius:.2em;padding:0 .12em;box-decora
 </style>
 <header><button id="brand" onclick="leave()"><svg width="37" height="37" viewBox="0 0 40 40"><g transform="rotate(-12 20 20)" stroke="#251f38" stroke-width="2.5"><rect x="4" y="4" width="32" height="32" rx="9" fill="#ff896c"/><path d="M13 13v4m13-4v4M12 23q8 11 16 0" fill="none" stroke-linecap="round"/></g></svg>Sobretaula</button><div class="tools"><button id="sound" onclick="toggleSound()">So ✓</button><button onclick="full()" aria-label="Pantalla completa">⛶</button><button id="nav" onclick="leave()">Jocs</button></div></header>
 <div id="viewport"><main id="app"></main></div>
-<dialog id="modal"></dialog>
+<dialog id="modal"></dialog><dialog id="guideModal" aria-labelledby="guideTitle"></dialog>
 <script>
 const art=[
 '<path fill="#fff9eb" d="M49 138l-8-35-20-24Q9 60 24 59l24 17-11-46Q36 15 49 21l17 43L63 15Q69 1 79 15l6 49 8-40q10-14 16 2l-5 47 15-24q14-9 13 8l-14 49-18 32Z"/><path fill="#7061ed" d="M45 125h61v21H45z"/><path d="M14 30l10 12m105-26-8 15" />',
@@ -974,8 +987,8 @@ function raceSetup(){
  raceOptions('lengthRace','Recorregut',[[10,'Cursa popular','10 km'],[21,'Mitja marató','21 km'],[42,'Marató','42 km']],21)+
  raceOptions('duration','Temps per a respondre',[5,10,15,20].map(t=>[t,t+' s']),10)+
  '<p>Toqueu A, B o C per a veure la solució al moment. Si sona l’avís abans de triar, encara podreu respondre.</p>'+
- btn('Anem al tauler →','raceStart()')+(screenMode?'':'<div class="premiumGuide">'+rules()+'</div>')+
- '<details><summary>Com es juga?</summary><p>Un equip per torn. Digueu la resposta en veu alta i marqueu-la a la tauleta. Cada encert suma 1 km. '+(screenMode?'Cada equip alterna les dos categories.':'El dau evita el tema anterior i el de l’últim torn del vostre equip.')+' Si algú arriba a la meta, acabem la ronda i compartim la victòria en cas d’empat.</p></details>'+btn('Edita els equips','editTeams(12)',''))
+ btn('Anem al tauler →','raceStart()')+'<div class="helpLinks">'+(screenMode?'':'<div class="premiumGuide">'+rules()+'</div>')+
+ btn('Com es juga?','openGuide(0)','guide')+btn('Edita els equips','editTeams(12)','')+'</div>')
 }
 const tileInfo={
  rocket:['🚀','Propulsor','Avanceu 2 km més.'],
@@ -998,7 +1011,20 @@ function newSeason(){
  spots.forEach((v,i)=>tiles[v]=types[i])
 }
 function rules(){
- return '<details class="guide"><summary>Quilòmetres i comodins</summary>'+Object.values(tileInfo).map(([icon,title,desc])=>'<p><b>'+icon+' '+title+'</b> · '+desc+'</p>').join('')+'<p>Només s’activa el quilòmetre on arribeu amb un encert normal. Els moviments extra no encadenen efectes i s’aturen davant de la meta. Un escut para un atac, una relliscada o una penalització.</p><p>Cada equip té una vegada per partida cada comodí. Torneu a tirar el dau, descarteu una resposta incorrecta o dobleu l’avanç abans de respondre. Si falleu el doble, no avanceu.</p><p>Cada tres rondes, tots responeu junts. Al tram final cal encertar una última pregunta per a guanyar.</p></details>'
+ return btn('Quilòmetres i comodins','openGuide(1)','guide')
+}
+function openGuide(page){
+ const dialog=el('guideModal')
+ const tiles=Object.values(tileInfo).map(([icon,title,desc])=>'<p><b>'+icon+' '+title+'</b> · '+desc+'</p>').join('')
+ const pages=[
+  ['Com es juga?', '<p>Un equip per torn. '+(screenMode?'Cada equip alterna les preguntes de cinema i de sèries.':'Tireu el dau. Si ix l’estrela, trieu entre dos temes.')+'</p><p>Digueu la resposta en veu alta i marqueu-la a la tauleta. També podeu respondre en temps extra. Cada encert suma 1 km.</p><p>Quan un equip arriba a la meta, acabem la ronda. Si hi ha empat, compartiu la victòria.</p>'],
+  ['Quilòmetres especials · 1/2',tiles],
+  ['Comodins i final · 2/2','<p>Només s’activa el quilòmetre on arribeu amb un encert normal. Els moviments extra no encadenen efectes i s’aturen davant de la meta.</p><p><b>Comodins</b> · Cada equip pot usar cadascun una vegada. Podeu tornar a tirar el dau, descartar una resposta incorrecta o doblar l’avanç abans de respondre. Si falleu el doble, no avanceu.</p><p><b>Repte conjunt</b> · Cada tres rondes, tots responeu junts.</p><p><b>Final</b> · A 1 km de la meta cal encertar una última pregunta per a guanyar.</p>']
+ ]
+ const [title,body]=pages[page]
+ dialog.innerHTML='<h2 id="guideTitle">'+title+'</h2>'+body+'<nav>'+(page?btn(page===1?'Comodins →':'← Quilòmetres','openGuide('+(3-page)+')',''):'')+btn('Tanca','el(&quot;guideModal&quot;).close()')+'</nav>'
+ if(!dialog.open)dialog.showModal()
+ dialog.querySelector('button').focus()
 }
 function logTurn(i,ok,k,late=false,group=false){
  const s=stats[i];s.total++
