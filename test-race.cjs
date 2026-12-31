@@ -32,6 +32,18 @@ for(let n=0;n<100;n++){
 }
 teams=initialTeams
 document.querySelectorAll=originalQuery
+switchPlayers(1,-2)
+assert.equal(teams.length,2)
+for(let page=0;page<3;page++){
+ miniMenu(page)
+ for(const i of [0,2,8,10])assert(!app.innerHTML.includes('setup('+i+')'))
+}
+setup(12)
+assert(!nodes.roster.innerHTML.includes('Integrants'))
+assert(!app.innerHTML.includes('resizeTeams'))
+assert.deepEqual(playableTopics(),[0,1,2,3,4,5,9])
+switchPlayers(0,-2)
+assert.equal(teams,initialTeams)
 for(const mode of [12,13]){
  setup(mode)
  assert.equal(app.innerHTML.includes('👑 Premium'),mode===12)
@@ -62,7 +74,8 @@ for(const mode of [12,13]){
  }
 }
 let seen=new Set()
-for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
+for(let n=2;n<=8;n++)for(let run=0;run<(n===2?60:30);run++){
+ duo=run>=30
  teams=Array.from({length:n},()=>({name:'',members:''}))
  setup(12);raceSetup()
  document.querySelector=s=>({value:s.includes('edition')?'premium':s.includes('difficulty')?run%3:s.includes('duration')?10:[10,21,42][run%3]})
@@ -74,7 +87,9 @@ for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  else{
  press(/rollDice/);clearTimeout(partyTimer);landed()
  if(power[turnTeam].reroll&&round===1){const first=diceFace;press(/newFace/);clearTimeout(partyTimer);landed();assert.notEqual(first,diceFace)}
+ if(duo)assert(offered.every(i=>![6,7,8].includes(i)))
  press(/racePlay/)
+ if(duo)assert.notEqual(stage,"ready")
  if(stage==='ready'){press(/actStart/);press(/actHide/);press(/actChoose/)}
  if(stage==='preview')raceAsk()
  if(round===1){press(/useHalf/);press(/useDouble/)}
@@ -93,6 +108,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  if(stage==='result'&&app.innerHTML.includes('finalReady()')){press(/finalReady/);continue}
  press(/endTurn/);break
  }
+ if(duo)assert.notEqual(stage,'groupReady')
  if(stage==='groupReady'){
  press(/groupStart/);press(/groupRecord/)
  const b={parentElement:{querySelectorAll:()=>[]}}
@@ -152,5 +168,5 @@ for(let replay=0;replay<2;replay++){
  assert.equal(phrases.size,32)
  assert(scores.every(v=>v===4))
 }
-console.log('210 games passed',...seen)
+console.log('240 games passed',...seen)
 `)

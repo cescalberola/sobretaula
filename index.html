@@ -137,6 +137,12 @@ header{padding:9px 0;margin:0 auto}
  .panel:has(.raceOptions) button:not(.roster button){font-size:20px;padding-block:7px}
 }
 mark{color:#fff;background:#482987;border-radius:.2em;padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.players{display:flex;justify-content:center;gap:8px;margin:10px auto}
+#app .players button{width:auto;font-size:18px;padding:10px 22px;margin:0}
+.players [aria-pressed=true]{background:#29223c;color:white}
+.welcome{margin:2vh 0}
+#roster.duo{max-width:560px;margin:auto}
+#roster.duo .roster{grid-template-columns:56px 1fr 50px}
 </style>
 <header><button id="brand" onclick="leave()"><svg width="37" height="37" viewBox="0 0 40 40"><g transform="rotate(-12 20 20)" stroke="#251f38" stroke-width="2.5"><rect x="4" y="4" width="32" height="32" rx="9" fill="#ff896c"/><path d="M13 13v4m13-4v4M12 23q8 11 16 0" fill="none" stroke-linecap="round"/></g></svg>Sobretaula</button><div class="tools"><button id="sound" onclick="toggleSound()">So ✓</button><button onclick="full()" aria-label="Pantalla completa">⛶</button><button id="nav" onclick="leave()">Jocs</button></div></header>
 <div id="viewport"><main id="app"></main></div>
@@ -224,10 +230,24 @@ function toggleSound(){
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Este navegador no permet la pantalla completa. Pots ocultar la barra del navegador.')}}
 function stop(){clearInterval(timer);clearTimeout(partyTimer);clockEnd=0;haltMusic()}
 function leave(){if(live&&!confirm('Eixiu de la partida? Es perdran els resultats.'))return;home()}
+let duo=false,otherRoster=[1,2].map(n=>({name:'Persona '+n,members:''}))
+const duoGames=[14,13,4,6,9,7,5,3,1,11]
+function modePicker(where){
+ return '<div class="players">'+['Per equips','1 contra 1'].map((name,i)=>'<button aria-pressed="'+(duo===!!i)+'" onclick="switchPlayers('+i+','+where+')">'+name+'</button>').join('')+'</div>'
+}
+function switchPlayers(value,where){
+ if(duo===!!value)return
+ if(where>=0)readTeams()
+ ;[teams,otherRoster]=[otherRoster,teams]
+ duo=!!value
+ if(where===-1)return home()
+ if(where===-2||duo&&where!==12&&!duoGames.includes(where))return miniMenu()
+ editTeams(where)
+}
 function home(){
 
  stopCue();stop();live=false;g=-1;el('nav').textContent='Ajuda';el('nav').onclick=()=>{modal.innerHTML='<h2>Juguem a la tele</h2><p>Duplica la pantalla de la tauleta a la TV des dels controls del dispositiu. Posa-la en horitzontal i comprova el volum. El botó de so controla la música, els avisos i els efectes d’encert i d’error.</p>'+btn('Entés','modal.close()');modal.showModal()}
- app.innerHTML=`<h1 class="welcome">A què juguem hui?</h1><div class="doors">
+ app.innerHTML=`<h1 class="welcome">A què juguem hui?</h1>${modePicker(-1)}<div class="doors">
  <button class="door mint" onclick="setup(12)">
  <svg aria-hidden="true" viewBox="0 0 400 205" stroke="#251f38" stroke-width="4" stroke-linejoin="round">
  <rect x="64" y="23" width="272" height="164" rx="66" fill="#251f38"/>
@@ -242,15 +262,15 @@ function home(){
  <svg aria-hidden="true" viewBox="0 0 400 205" stroke="#251f38" stroke-width="4" stroke-linejoin="round">
  ${['#ff9475','#ffda64','#fff9eb'].map((c,i)=>`<g transform="translate(${[127,273,200][i]} ${i===2?98:112}) rotate(${[-22,22,-4][i]})"><rect x="-55" y="-69" width="110" height="148" rx="15" fill="#251f38"/><rect x="-55" y="-75" width="110" height="148" rx="15" fill="${c}"/>${['<path d="M0 30L-30 0Q-39-35 0-19Q39-35 30 0Z" fill="#fff9eb"/>','<path d="M0-36L-25 6H-5L-9 37 26-9H6L10-36Z" fill="#ff9271"/>','<circle r="35" fill="#88debc"/><path d="M-12-10v9m24-9v9m-27 9q15 20 30 0" fill="none" stroke-linecap="round" stroke-width="6"/>'][i]}</g>`).join('')}
  <path d="M49 32v32M33 48h32m270-17v26m-13-13h26" stroke-linecap="round"/></svg>
- <span>Minijocs</span><small>14 jocs per a triar i jugar al vostre ritme</small><b>Tria un joc →</b></button></div>`
+ <span>Minijocs</span><small>${duo?duoGames.length:14} jocs per a triar i jugar al vostre ritme</small><b>Tria un joc →</b></button></div>`
  window.scrollTo(0,0)
 }
 function miniMenu(page=0){
  stopCue();stop();live=false;g=-1
  el('nav').textContent='← Inici';el('nav').onclick=home
  window.scrollTo(0,0)
- const pages=[[14,0,2,10],[13,4,8,11],[6,9,7],[5,3,1]]
- app.innerHTML='<nav class="pager">'+btn('← Arrere','miniMenu('+((page+3)%4)+')','')+'<span>Minijocs · '+(page+1)+' / 4</span>'+btn('Més jocs →','miniMenu('+((page+1)%4)+')')+'</nav><div class="grid">'+pages[page].map(i=>{let [name,desc,color,time]=games[i];return (i===13?'<h2 style="grid-column:1/-1;margin-top:18px">Per a endevinar en colla</h2>':'')+`<button class="card" style="--bg:${color}" onclick="setup(${i})"><small>${(i===1||i===3)?time:time.split("  ")[1]}</small><h2>${name}</h2><span>${desc}</span><b class="arrow">→</b>${(i===1||i===3)?icon(i):'<em aria-hidden="true">'+time.split(' ')[0]+'</em>'}</button>`}).join('')+'</div>'
+ const pages=duo?[duoGames.slice(0,4),duoGames.slice(4,7),duoGames.slice(7)]:[[14,0,2,10],[13,4,8,11],[6,9,7],[5,3,1]]
+ app.innerHTML=modePicker(-2)+'<nav class="pager">'+btn('← Arrere','miniMenu('+((page+pages.length-1)%pages.length)+')','')+'<span>Minijocs · '+(page+1)+' / '+pages.length+'</span>'+btn('Més jocs →','miniMenu('+((page+1)%pages.length)+')')+'</nav><div class="grid">'+pages[page].map(i=>{let [name,desc,color,time]=games[i];return (!duo&&i===13?'<h2 style="grid-column:1/-1;margin-top:18px">Per a endevinar en colla</h2>':'')+`<button class="card" style="--bg:${color}" onclick="setup(${i})"><small>${(i===1||i===3)?time:time.split("  ")[1]}</small><h2>${name}</h2><span>${desc}</span><b class="arrow">→</b>${(i===1||i===3)?icon(i):'<em aria-hidden="true">'+time.split(' ')[0]+'</em>'}</button>`}).join('')+'</div>'
 }
 function panel(html){
  const mini=g!==12||screenMode;el('nav').onclick=live?leave:mini?()=>miniMenu():home;el('nav').textContent=live?'Eixim':mini?'← Minijocs':'← Inici'
@@ -262,7 +282,7 @@ function prepare(i){
  stop();g=i;live=false
  if([0,2,10,11].includes(i))return partySetup()
  if(i>=4)return moreSetup()
- panel('<h2>10 rondes</h2><p>Escriviu la resposta en un paper. Quan s’acabe el temps, mostreu-la i reveleu la solució. Cada equip que encerte suma un punt.</p><p><label>Temps per ronda <select id="duration"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> segons</label></p>'+btn('Comencem','start()'))
+ panel('<h2>10 rondes</h2><p>Escriviu la resposta en un paper. Quan s’acabe el temps, mostreu-la i reveleu la solució. Cada participant que encerte suma un punt.</p><p><label>Temps per ronda <select id="duration"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> segons</label></p>'+btn('Comencem','start()'))
 }
 function start(){live=true;unlock();seconds=+el('duration').value;deck=shuffle(g===1?questions:words);scores=teams.map(()=>0);round=0;next()}
 function next(){
@@ -470,18 +490,20 @@ function changeName(i,button){
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let teams=[],bags=[],gain=[],raceKind,finishLine
 while(teams.length<2)teams.push(newTeam(teams))
-function team(i){return tokens[i]+' '+safe(teams[i].name||teams[i].members||'Equip '+(i+1))}
+function team(i){return tokens[i]+' '+safe(teams[i].name||teams[i].members||(duo?'Persona ':'Equip ')+(i+1))}
 function editTeams(i){
  stopCue()
  g=i;live=false
- panel((i===12&&!screenMode?editionPicker():'')+'<h2>Qui juga hui?</h2><p>Trieu de 2 a 8 equips. Toqueu la icona per canviar-la a l’atzar. Premeu 🎲 per sortejar un altre nom o escriviu el vostre.</p><div id="roster"></div><div class="row">'+btn('− Equip','resizeTeams(-1)','')+btn('+ Equip','resizeTeams(1)','')+'</div>'+btn('Continuem →','saveTeams()'))
+ const controls=duo?'':'<div class="row">'+btn('− Equip','resizeTeams(-1)','')+btn('+ Equip','resizeTeams(1)','')+'</div>'
+ panel((i===12&&!screenMode?editionPicker():'')+'<h2>Qui juga hui?</h2>'+modePicker(i)+'<p>'+(duo?'Dos persones, una fitxa per persona. Escriviu els noms i jugueu per torns.':'Trieu de 2 a 8 equips.')+' Toqueu la icona per canviar-la o 🎲 per sortejar un nom.</p><div id="roster" class="'+(duo?'duo':'')+'"></div>'+controls+btn('Continuem →','saveTeams()'))
  rosterRows()
 }
 function rosterRows(){
- el('roster').innerHTML=teams.map((t,i)=>'<div class="roster"><button aria-label="Canvia a l’atzar la icona de l’equip '+(i+1)+'" onclick="changeIcon('+i+',this)">'+tokens[i]+'</button><input aria-label="Nom de l’equip '+(i+1)+'" maxlength="24" placeholder="Equip '+(i+1)+'" value="'+safe(t.name)+'"><button aria-label="Sorteja un altre nom per a l’equip '+(i+1)+'" onclick="changeName('+i+',this)">🎲</button><input aria-label="Integrants '+(i+1)+'" maxlength="60" placeholder="Integrants (opcional)" value="'+safe(t.members)+'"></div>').join('')
+ const owner=duo?'de la persona':'de l’equip'
+ el('roster').innerHTML=teams.map((t,i)=>('<div class="roster"><button aria-label="Canvia a l’atzar la icona '+owner+' '+(i+1)+'" onclick="changeIcon('+i+',this)">'+tokens[i]+'</button><input aria-label="Nom '+owner+' '+(i+1)+'" maxlength="24" placeholder="'+(duo?'Persona':'Equip')+' '+(i+1)+'" value="'+safe(t.name)+'"><button aria-label="Sorteja un altre nom per a l’equip '+(i+1)+'" onclick="changeName('+i+',this)">🎲</button>'+(duo?'':'<input aria-label="Integrants '+(i+1)+'" maxlength="60" placeholder="Integrants (opcional)" value="'+safe(t.members)+'">')+'</div>')).join('')
 }
 function readTeams(){
- teams=Array.from(document.querySelectorAll('.roster'),row=>({name:row.children[1].value.trim(),members:row.children[3].value.trim()}))
+ teams=Array.from(document.querySelectorAll('.roster'),row=>({name:row.children[1].value.trim(),members:duo?'':row.children[3].value.trim()}))
 }
 function resizeTeams(n){
  readTeams()
@@ -841,7 +863,7 @@ En lloc d’enviar-me el vídeo sencer, m’ha passat un fragment de deu segons 
 })
 banks.forEach((bank,i)=>bank[14]=[...slangCards.slice(i*12,i*12+12),...gapCards.slice(i*12,i*12+12)])
 function slangSetup(){
- panel('<h2>💬 Què dius, bro?</h2><p>Alterneu entre endevinar el significat i completar la frase amb l’expressió que falta. Cada equip juga quatre torns. Cada encert val un punt.</p>'+standingsForSlang()+raceOptions('duration','Temps per a respondre',[10,15,20].map(t=>[t,t+' s']),15)+btn('Som-hi!','slangStart()')+btn('Edita els equips','editTeams(14)',''))
+ panel('<h2>💬 Què dius, bro?</h2><p>Alterneu entre endevinar el significat i completar la frase amb l’expressió que falta. Cada participant juga quatre torns. Cada encert val un punt.</p>'+standingsForSlang()+raceOptions('duration','Temps per a respondre',[10,15,20].map(t=>[t,t+' s']),15)+btn('Som-hi!','slangStart()')+btn(duo?'Edita els noms':'Edita els equips','editTeams(14)',''))
 }
 function standingsForSlang(){
  return '<p>'+teams.map((_,i)=>team(i)).join(' · ')+'</p>'
@@ -895,13 +917,16 @@ function drawQuestion(k){
 }
 
 let lastTopic,previousTopics,topicDecks,offered,diceFace
+function playableTopics(){
+ return themes.map((_,i)=>i).filter(i=>!duo||!themes[i][2].some(k=>k>=11&&k<=13))
+}
 function availableTopics(){
- return themes.map((_,i)=>i).filter(i=>i!==5&&i!==lastTopic&&i!==previousTopics[turnTeam])
+ return playableTopics().filter(i=>i!==5&&i!==lastTopic&&i!==previousTopics[turnTeam])
 }
 function drawFace(){
  const allowed=availableTopics().filter(i=>i!==rerolled)
  if(diceFace!==5&&rerolled!==5)allowed.push(5)
- if(!bags.some(i=>allowed.includes(i)))bags=shuffle(Array.from(themes.keys()))
+ if(!bags.some(i=>allowed.includes(i)))bags=shuffle(playableTopics())
  return bags.splice(bags.findIndex(i=>allowed.includes(i)),1)[0]
 }
 function die(i){
@@ -911,11 +936,12 @@ function rollDice(){
  if(!live||stage!=='board')return
  stage='rolling';unlock();diceFace=drawFace()
  panel('<h2>'+team(turnTeam)+'</h2><div id="dieBox" aria-hidden="true"></div><p>El dau està rodant…</p>')
+ const facesInPlay=playableTopics()
  let count=0
  function spin(){
  if(stage!=='rolling'||!live)return
  if(count===8)return landed()
- el('dieBox').innerHTML=die((diceFace+count+2)%themes.length)
+ el('dieBox').innerHTML=die(facesInPlay[(diceFace+count+2)%facesInPlay.length])
  partyTimer=setTimeout(spin,55+count++*17)
  }
  spin()
@@ -981,22 +1007,22 @@ function editionPicker(){
  ],premium?'premium':'classic')+'<div class="editionNote">Les dos modalitats són gratuïtes i inclouen pòdium i premis.</div></div>'
 }
 function raceSetup(){
- panel('<h2>Trieu la vostra cursa</h2>'+(screenMode?'<p>Cada equip alterna preguntes de cinema i de sèries, sense tirar el dau.</p>':'<p>Cada equip tira el dau en el seu torn. Si ix l’estrela, tria entre dos temes.</p><div class="themeList">'+themes.map(([icon,name])=>'<span>'+icon+' '+name+'</span>').join('')+'</div>')+
+ panel('<h2>Trieu la vostra cursa</h2>'+(screenMode?'<p>Cada participant alterna preguntes de cinema i de sèries, sense tirar el dau.</p>':'<p>Cada participant tira el dau en el seu torn. Si ix l’estrela, tria entre dos temes.</p><div class="themeList">'+playableTopics().map(i=>themes[i]).map(([icon,name])=>'<span>'+icon+' '+name+'</span>').join('')+'</div>')+
  (screenMode?'':editionPicker())+
  raceOptions('difficulty','Dificultat',levels.map((name,i)=>[i,name]),1)+
  raceOptions('lengthRace','Recorregut',[[10,'Cursa popular','10 km'],[21,'Mitja marató','21 km'],[42,'Marató','42 km']],21)+
  raceOptions('duration','Temps per a respondre',[5,10,15,20].map(t=>[t,t+' s']),10)+
  '<p>Toqueu A, B o C per a veure la solució al moment. Si sona l’avís abans de triar, encara podreu respondre.</p>'+
  btn('Anem al tauler →','raceStart()')+'<div class="helpLinks">'+(screenMode?'':'<div class="premiumGuide">'+rules()+'</div>')+
- btn('Com es juga?','openGuide(0)','guide')+btn('Edita els equips','editTeams(12)','')+'</div>')
+ btn('Com es juga?','openGuide(0)','guide')+btn(duo?'Edita els noms':'Edita els equips','editTeams(12)','')+'</div>')
 }
 const tileInfo={
  rocket:['🚀','Propulsor','Avanceu 2 km més.'],
  peel:['🍌','Relliscada','Retrocediu 1 km. La pell desapareix.'],
- gift:['🎁','Regal','Un premi sorpresa per al vostre equip.'],
+ gift:['🎁','Regal','Un premi sorpresa!'],
  shield:['🛡️','Escut','Evita la pròxima penalització o atac.'],
- swap:['🔄','Intercanvi','Podeu intercanviar la posició amb un equip que vaja davant.'],
- steal:['💰','Robatori','Podeu prendre 1 km a un altre equip.'],
+ swap:['🔄','Intercanvi','Podeu intercanviar la posició amb qui vaja davant.'],
+ steal:['💰','Robatori','Podeu prendre 1 km a un rival.'],
  risk:['🔥','Tot o res','Prova opcional. Si encerteu avanceu 4 km, si falleu en perdeu 1 km.']
 }
 let tiles,stats,power,bonus,boost,extraTime,collective,groupVotes,groupCard,groupNo,groupKind,rerolled,finalBuffer
@@ -1017,11 +1043,12 @@ function openGuide(page){
  const dialog=el('guideModal')
  const tiles=Object.values(tileInfo).map(([icon,title,desc])=>'<p><b>'+icon+' '+title+'</b> · '+desc+'</p>').join('')
  const pages=[
-  ['Com es juga?', '<p>Un equip per torn. '+(screenMode?'Cada equip alterna les preguntes de cinema i de sèries.':'Tireu el dau. Si ix l’estrela, trieu entre dos temes.')+'</p><p>Digueu la resposta en veu alta i marqueu-la a la tauleta. També podeu respondre en temps extra. Cada encert suma 1 km.</p><p>Quan un equip arriba a la meta, acabem la ronda. Si hi ha empat, compartiu la victòria.</p>'],
+  ['Com es juga?', '<p>Una persona o equip per torn. '+(screenMode?'Cada participant alterna les preguntes de cinema i de sèries.':'Tireu el dau. Si ix l’estrela, trieu entre dos temes.')+'</p><p>Digueu la resposta en veu alta i marqueu-la a la tauleta. També podeu respondre en temps extra. Cada encert suma 1 km.</p><p>Quan algú arriba a la meta, acabem la ronda. Si hi ha empat, compartiu la victòria.</p>'],
   ['Quilòmetres especials · 1/2',tiles],
-  ['Comodins i final · 2/2','<p>Només s’activa el quilòmetre on arribeu amb un encert normal. Els moviments extra no encadenen efectes i s’aturen davant de la meta.</p><p><b>Comodins</b> · Cada equip pot usar cadascun una vegada. Podeu tornar a tirar el dau, descartar una resposta incorrecta o doblar l’avanç abans de respondre. Si falleu el doble, no avanceu.</p><p><b>Repte conjunt</b> · Cada tres rondes, tots responeu junts.</p><p><b>Final</b> · A 1 km de la meta cal encertar una última pregunta per a guanyar.</p>']
+  ['Comodins i final · 2/2','<p>Només s’activa el quilòmetre on arribeu amb un encert normal. Els moviments extra no encadenen efectes i s’aturen davant de la meta.</p><p><b>Comodins</b> · Cada participant pot usar cadascun una vegada. Podeu tornar a tirar el dau, descartar una resposta incorrecta o doblar l’avanç abans de respondre. Si falleu el doble, no avanceu.</p><p><b>Repte conjunt</b> · Cada tres rondes, tots responeu junts.</p><p><b>Final</b> · A 1 km de la meta cal encertar una última pregunta per a guanyar.</p>']
  ]
  const [title,body]=pages[page]
+ if(duo)pages[2][1]=pages[2][1].replace(/<p><b>Repte conjunt.*?<\/p>/,"")
  dialog.innerHTML='<h2 id="guideTitle">'+title+'</h2>'+body+'<nav>'+(page?btn(page===1?'Comodins →':'← Quilòmetres','openGuide('+(3-page)+')',''):'')+btn('Tanca','el(&quot;guideModal&quot;).close()')+'</nav>'
  if(!dialog.open)dialog.showModal()
  dialog.querySelector('button').focus()
@@ -1149,7 +1176,7 @@ function endTurn(){
  bonus='';boost=false;rerolled=-1
  turnTeam=(turnTeam+1)%teams.length
  if(!turnTeam){
- if(round%3===0&&!scores.includes(finishLine))return groupReady()
+ if(!duo&&round%3===0&&!scores.includes(finishLine))return groupReady()
  round++
  }
  raceBoard()
@@ -1168,7 +1195,7 @@ const estimates=[
 function groupReady(){
  stage='groupReady';collective=true
  groupKind=groupNo++%3
- panel('<div class="sprint"><h2>🎉 Tota la taula!</h2><p>'+['El més pròxim · Trieu la xifra més pròxima al valor real.','El repte impossible · Una pregunta de nivell expert.','El misteri · Una pregunta sorpresa.'][groupKind]+'</p></div><p>Quan sone l’avís, mostreu tots alhora 1, 2 o 3 dits. Una persona registra els vots. Cada equip que encerte avança 1 km sense activar efectes.</p>'+btn('Som-hi!','groupStart()'))
+ panel('<div class="sprint"><h2>🎉 Tota la taula!</h2><p>'+['El més pròxim · Trieu la xifra més pròxima al valor real.','El repte impossible · Una pregunta de nivell expert.','El misteri · Una pregunta sorpresa.'][groupKind]+'</p></div><p>Quan sone l’avís, mostreu tots alhora 1, 2 o 3 dits. Una persona registra els vots. Cada participant que encerte avança 1 km sense activar efectes.</p>'+btn('Som-hi!','groupStart()'))
 }
 function groupStart(){
  if(stage!=='groupReady')return
@@ -1221,7 +1248,7 @@ function showAwards(prizes=false){
  app.innerHTML=awards(prizes)
 }
 function awards(prizes=false){
- const titles=[['knowledge','🧠 El cervellet'],...(premium?[['group','🎊 Ànima de la festa']]:[['hits','🎯 Més encerts']]),['music','🎸 Melòmans'],['acting','🎭 Artistes'],['cinema','🎬 De cine'],['extra','🐢 Sense presses'],['best','🔥 Imparables']]
+ const titles=[['knowledge','🧠 El cervellet'],...(premium&&!duo?[['group','🎊 Ànima de la festa']]:[['hits','🎯 Més encerts']]),['music','🎸 Melòmans'],['acting','🎭 Artistes'],['cinema','🎬 De cine'],['extra','🐢 Sense presses'],['best','🔥 Imparables']]
  const ranking=scores.map((n,i)=>i).sort((a,b)=>scores[b]-scores[a])
  const places=ranking.map(i=>{
  const pos=1+scores.filter(n=>n>scores[i]).length
