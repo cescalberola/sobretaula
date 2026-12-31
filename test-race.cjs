@@ -118,5 +118,24 @@ for(const edition of [false,true])for(const k of [3,5]){
  raceAnswer(challenge.options.indexOf(challenge.right))
  assert.equal(scores[0],1)
 }
+assert.equal(new Set(slangCards.map(c=>c.prompt)).size,36)
+for(const card of slangCards)assert.equal(new Set(card.answers).size,3)
+for(const bank of banks)assert.equal(bank[14].length,12)
+miniMenu();press(/^setup.14/)
+slangSetup()
+document.querySelector=()=>({value:15})
+for(let replay=0;replay<2;replay++){
+ press(/slangStart/)
+ const phrases=new Set()
+ while(live){
+ press(/slangAsk/)
+ assert(!phrases.has(challenge.prompt))
+ phrases.add(challenge.prompt)
+ raceAnswer(challenge.options.indexOf(challenge.right))
+ press(/slangNext/)
+ }
+ assert.equal(phrases.size,32)
+ assert(scores.every(v=>v===4))
+}
 console.log('210 games passed',...seen)
 `)
