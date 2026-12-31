@@ -1282,7 +1282,9 @@ function racePlay(topic){
 }
 function raceAsk(){
  stage='answer';extraTime=false
- panel(raceHead()+(raceKind===14?'<p id="slangHint">Què vol dir l’expressió destacada?</p>':'')+'<h2>'+challenge.prompt.replace('<mark>','<mark id="slangTerm">')+'</h2>'+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
+ const prompt='<h2>'+challenge.prompt+'</h2>'
+ const question=raceKind===14?'<div id="raceClue"><p>Què vol dir l’expressió destacada?</p>'+prompt+'</div>':prompt
+ panel(raceHead()+question+(challenge.display?'<div id="raceClue" class="paper">'+challenge.display+'</div>':'')+'<div class="choices">'+challenge.options.map((x,i)=>btn('<b>'+'ABC'[i]+'</b> '+safe(x),'raceAnswer('+i+')','')).join('')+'</div>'+clockHtml()+'<div id="powers">'+hand()+'</div>')
  if(raceKind>=11&&raceKind<=13){
  el('time').innerHTML=btn('Passem sense respondre','raceAnswer(-1)','')
  el('bar').hidden=true
@@ -1290,11 +1292,7 @@ function raceAsk(){
  }
  countdown(seconds,()=>{
  extraTime=true
- if(raceKind===14){
-  el('slangTerm').textContent='…'
-  el('slangHint').textContent='Què volia dir l’expressió?'
- }
- if(raceKind===3||raceKind===5)el('raceClue').hidden=true
+ if([3,5,14].includes(raceKind))el('raceClue').hidden=true
  el('time').innerHTML='<div class="extraTime">Temps extra · Encara podeu triar A, B o C</div>'+btn('Passem sense respondre','raceAnswer(-1)','')
  el('bar').hidden=true
  })

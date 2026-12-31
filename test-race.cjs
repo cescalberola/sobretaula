@@ -106,7 +106,7 @@ for(let n=2;n<=8;n++)for(let run=0;run<30;run++){
  assert(app.innerHTML.includes('Premis de la taula'))
 }
 assert.equal(seen.size,7)
-for(const edition of [false,true])for(const k of [3,5]){
+for(const edition of [false,true])for(const k of [3,5,14]){
  premium=edition;raceKind=k;turnTeam=0;round=1;newSeason()
  scores=teams.map(()=>0);challenge=makeChallenge(k)
  nodes.raceClue={hidden:false}
@@ -129,11 +129,11 @@ for(let replay=0;replay<2;replay++){
  const phrases=new Set()
  while(live){
  seconds=0
- nodes.slangTerm={}
+ nodes.raceClue={hidden:false}
  press(/slangAsk/)
  assert(extraTime)
- assert(app.innerHTML.includes('id="slangTerm"'))
- assert.equal(nodes.slangTerm.textContent,'…')
+ assert(app.innerHTML.includes('id="raceClue"'))
+ assert.equal(nodes.raceClue.hidden,true)
  for(let i=0;i<3;i++)assert(app.innerHTML.includes('raceAnswer('+i+')'))
  assert(!phrases.has(challenge.prompt))
  phrases.add(challenge.prompt)
